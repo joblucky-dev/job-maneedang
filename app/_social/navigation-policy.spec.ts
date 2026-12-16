@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {backFallbackFor,effectivePrimaryNavHref,globalBottomNavRoutes,isNestedMemberRoute,isPrimaryNavActive,isShoppingBrowsingRoute,nestedRoutesRequiringBack,primaryNavHrefForPath,primaryNavItems,shouldShowGlobalBottomNav} from './navigation-policy.js';
+assert.deepEqual(globalBottomNavRoutes,['/','/shops','/feed','/ai','/me']);
+assert.deepEqual(primaryNavItems.map(item=>item.href),globalBottomNavRoutes);
+for(const href of globalBottomNavRoutes){assert.equal(isPrimaryNavActive(href,href),true)}
+assert.equal(isPrimaryNavActive('/','/'),true);assert.equal(isPrimaryNavActive('/shops/demo','/shops'),true);assert.equal(isPrimaryNavActive('/feed/post','/feed'),true);assert.equal(isPrimaryNavActive('/ai/session','/ai'),true);assert.equal(isPrimaryNavActive('/me/profile','/me'),true);assert.equal(isPrimaryNavActive('/shops','/'),false);assert.equal(isPrimaryNavActive('/categories','/'),false);
+for(const route of ['/shops','/shops/demo','/store/demo','/categories','/category/demo','/thai-goods','/thai-goods/north','/search','/cart'])assert.equal(primaryNavHrefForPath(route),'/shops');
+const activeCount=(path:string,pending:string|null)=>primaryNavItems.filter(item=>effectivePrimaryNavHref(path,pending)===item.href).length;
+for(const route of globalBottomNavRoutes)assert.equal(activeCount(route,null),1,`${route} must have one committed active item`);
+for(const [path,pending,expected] of [['/ai','/me','/me'],['/me','/','/'],['/','/ai','/ai'],['/ai','/','/']] as const){assert.equal(effectivePrimaryNavHref(path,pending),expected);assert.equal(activeCount(path,pending),1);}
+assert.equal(effectivePrimaryNavHref('/ai','/me'),'/me');assert.equal(effectivePrimaryNavHref('/ai','/'),'/','latest rapid-tap destination must replace the previous pending destination');
+for(const root of globalBottomNavRoutes){assert.equal(shouldShowGlobalBottomNav(root),true);assert.equal(isNestedMemberRoute(root),false)}
+const nested=['/categories','/category/demo','/thai-goods','/thai-goods/north','/search','/product/demo','/me/profile','/me/settings','/me/settings/bank','/me/team','/me/earnings/retail','/orders','/orders/demo','/chat','/chat/demo','/friends','/shops/demo','/notifications','/cart','/checkout','/wishlist'];
+for(const route of nested)assert.equal(isNestedMemberRoute(route),true);
+for(const route of ['/categories','/category/demo','/thai-goods','/thai-goods/north','/search','/store/demo','/shops/demo','/cart'])assert.equal(shouldShowGlobalBottomNav(route),true);
+for(const route of ['/product/demo','/me/profile','/me/settings','/orders','/chat','/friends','/notifications','/checkout','/wishlist','/shops/apply','/shops/packages'])assert.equal(shouldShowGlobalBottomNav(route),false);
+for(const route of ['/cart','/categories','/category/health','/thai-goods','/thai-goods/north','/search','/product/demo','/store/demo','/shops','/shops/demo','/brand/demo','/promotion/demo'])assert.equal(isShoppingBrowsingRoute(route),true,`${route} must show persistent cart access`);
+for(const route of ['/me','/feed','/ai','/checkout'])assert.equal(isShoppingBrowsingRoute(route),false,`${route} must not be treated as a shopping browsing route`);
+for(const contract of ['/categories','/category/[slug]','/chat','/chat/[conversation]','/friends','/orders','/product/[slug]','/shops/[slug]'] as const)assert.ok(nestedRoutesRequiringBack.includes(contract));
+assert.equal(backFallbackFor('/categories'),'/');assert.equal(backFallbackFor('/category/demo'),'/categories');assert.equal(backFallbackFor('/me/profile'),'/me');assert.equal(backFallbackFor('/me/settings/bank'),'/me/settings');assert.equal(backFallbackFor('/orders/demo'),'/orders');assert.equal(backFallbackFor('/shops/demo'),'/shops');assert.equal(backFallbackFor('/product/demo'),'/');assert.equal(backFallbackFor('/chat'),'/feed');assert.equal(backFallbackFor('/chat/demo'),'/chat');assert.equal(backFallbackFor('/friends'),'/feed');
+const chrome=readFileSync(resolve(process.cwd(),'src/app/_social/app-chrome.tsx'),'utf8');const chromeThemeHook=chrome.indexOf("useEffect(()=>{document.body.classList.toggle('mdg-red-app'");const chromeEarlyReturn=chrome.indexOf('if(hideChrome)return null');assert.ok(chromeThemeHook>=0&&chromeThemeHook<chromeEarlyReturn,'AppChrome must execute every hook before returning on login routes');
+const header=readFileSync(resolve(process.cwd(),'src/app/_social/subpage-header.tsx'),'utf8');assert.match(header,/subpage-header/);assert.match(header,/router\.push\(safeFallback\)/);assert.match(header,/backFallbackFor\(pathname\)/);
+for(const file of ['src/app/categories/categories-preview.tsx','src/app/chat/page.tsx','src/app/friends/page.tsx','src/app/orders/order-center.tsx','src/app/me/profile/profile.tsx','src/app/cart/layout.tsx','src/app/checkout/layout.tsx','src/app/search/layout.tsx'])assert.match(readFileSync(resolve(process.cwd(),file),'utf8'),/SubpageHeader|SocialRouteHeader|CommerceRouteHeader/,`${file} must render the shared Back component`);
+const profile=readFileSync(resolve(process.cwd(),'src/app/me/profile/profile.tsx'),'utf8');for(const marker of ['profile.displayName','profile.mobile','profile.lineId','profile.email','profile.verifiedIdentity','profile.benefits'])assert.match(profile,new RegExp(marker.replace('.','\.')));assert.match(profile,/fallback="\/me"/);
+console.log('Global Back policy and rendered route contracts passed');

@@ -1,0 +1,20 @@
+import type {Locale} from './member-i18n';
+
+const th={
+ 'withdrawal.title':'ถอนเงิน','withdrawal.available':'ยอดพร้อมถอน','withdrawal.realData':'ข้อมูลจริงจากระบบ','withdrawal.history':'ประวัติการถอนเงิน','withdrawal.viewHistory':'ดูประวัติการถอนเงิน','withdrawal.detail':'รายละเอียดการถอนเงิน','withdrawal.receipt':'ใบเสร็จการถอนเงิน',
+ 'withdrawal.kycTitle':'กรุณายืนยันตัวตนก่อนถอนเงิน','withdrawal.kycHint':'ระบบต้องตรวจสอบตัวตนของสมาชิกก่อนสร้างคำขอถอนเงิน','withdrawal.kycAction':'ไปยืนยันตัวตน',
+ 'withdrawal.bankTitle':'กรุณายืนยันบัญชีรับเงิน','withdrawal.bankHint':'ต้องมีบัญชีธนาคารหลักที่ผ่านการตรวจสอบก่อนสร้างคำขอถอนเงิน','withdrawal.bankAction':'ตั้งค่าบัญชีธนาคาร',
+ 'withdrawal.unavailableTitle':'ระบบถอนเงินจริงยังไม่เปิดใช้งาน','withdrawal.unavailableHint':'ระบบยังไม่มีรายการถอน การสำรองยอด และกระบวนการจ่ายเงินที่ปลอดภัย จึงยังไม่สามารถรับจำนวนเงินหรือสร้างคำขอถอนเงินได้','withdrawal.backWallet':'กลับไปกระเป๋ารายได้',
+ 'withdrawal.payoutAccount':'บัญชีรับเงิน','withdrawal.noVerifiedBank':'ยังไม่มีบัญชีรับเงินที่ผ่านการตรวจสอบ','withdrawal.emptyTitle':'ยังไม่มีประวัติการถอนเงิน','withdrawal.emptyHint':'ระบบจะแสดงเฉพาะรายการถอนเงินจริงของบัญชีนี้เมื่อระบบ Withdrawal เปิดใช้งานแล้ว','withdrawal.notFoundTitle':'ไม่พบรายละเอียดการถอนเงิน','withdrawal.notFoundHint':'ยังไม่มี Withdrawal transaction ที่ตรวจสอบสิทธิ์และเป็นแหล่งข้อมูลสำหรับหน้านี้','withdrawal.receiptUnavailableTitle':'ยังไม่มีใบเสร็จการถอนเงิน','withdrawal.receiptUnavailableHint':'ใบเสร็จจะแสดงได้เฉพาะรายการที่จ่ายเงินจริงและมีสถานะสำเร็จจาก Server เท่านั้น','withdrawal.pendingNoReceipt':'รายการรอดำเนินการไม่มีใบเสร็จฉบับสมบูรณ์','withdrawal.signIn':'กรุณาเข้าสู่ระบบเพื่อดูข้อมูลกระเป๋ารายได้','withdrawal.error':'ไม่สามารถโหลดข้อมูลกระเป๋ารายได้ได้','withdrawal.retry':'ลองอีกครั้ง','withdrawal.noPublicCache':'ข้อมูลการเงินส่วนบุคคลไม่ถูกจัดเก็บใน Public Cache',
+} as const;
+
+const en:Record<keyof typeof th,string>={
+ 'withdrawal.title':'Withdraw','withdrawal.available':'Available to Withdraw','withdrawal.realData':'Real system data','withdrawal.history':'Withdrawal History','withdrawal.viewHistory':'View Withdrawal History','withdrawal.detail':'Withdrawal Details','withdrawal.receipt':'Withdrawal Receipt',
+ 'withdrawal.kycTitle':'Please verify your identity before withdrawing','withdrawal.kycHint':'Your identity must be verified before a withdrawal request can be created.','withdrawal.kycAction':'Verify Identity',
+ 'withdrawal.bankTitle':'Please verify a payout account','withdrawal.bankHint':'A verified primary bank account is required before a withdrawal request can be created.','withdrawal.bankAction':'Set Up Bank Account',
+ 'withdrawal.unavailableTitle':'Real withdrawals are not available yet','withdrawal.unavailableHint':'The system does not yet have a safe withdrawal record, balance reservation, and payout process, so it cannot accept an amount or create a withdrawal request.','withdrawal.backWallet':'Back to Income Wallet',
+ 'withdrawal.payoutAccount':'Payout Account','withdrawal.noVerifiedBank':'No verified payout account is available','withdrawal.emptyTitle':'No withdrawal history yet','withdrawal.emptyHint':'Only real withdrawals owned by this account will appear after the Withdrawal system is enabled.','withdrawal.notFoundTitle':'Withdrawal details are unavailable','withdrawal.notFoundHint':'No authorized Withdrawal transaction exists as the source of truth for this page.','withdrawal.receiptUnavailableTitle':'No withdrawal receipt is available','withdrawal.receiptUnavailableHint':'A final receipt is available only after the Server confirms that a real payout is completed.','withdrawal.pendingNoReceipt':'A pending withdrawal never has a final receipt.','withdrawal.signIn':'Please sign in to view your income wallet.','withdrawal.error':'Unable to load income-wallet information.','withdrawal.retry':'Try Again','withdrawal.noPublicCache':'Member financial data is never stored in a public cache.',
+};
+
+export type WithdrawalKey=keyof typeof th;
+export function withdrawalText(locale:Locale,key:WithdrawalKey){return (locale==='en'?en:th)[key]}
