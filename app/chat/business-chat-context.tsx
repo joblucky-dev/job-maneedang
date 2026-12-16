@@ -1,0 +1,7 @@
+'use client';
+import Link from 'next/link';
+import {useSearchParams} from 'next/navigation';
+import {products} from '../_preview/demo-data';
+import {useLocalePreference} from '../_i18n/locale-preference';
+import {Icon} from '../_social/icons';
+export function BusinessChatContext(){const search=useSearchParams();const context={product:search.get('product')??undefined,sku:search.get('sku')??undefined,partnerShop:search.get('partnerShop')??undefined,store:search.get('store')??undefined};const {locale}=useLocalePreference();const product=context.product?products.find(item=>item.slug===context.product):undefined;if(!product&&!context.partnerShop&&!context.store)return null;const th=locale==='th';return <section className="business-chat-context" aria-label={th?'บริบทการสนทนาธุรกิจ':'Business conversation context'}><span>DEMO / PREVIEW · {product?'PRODUCT_SELLER':'PARTNER_SHOP_SUPPORT'}</span>{product?<><Icon name="shop"/><div><small>{th?'กำลังสอบถามสินค้า':'Product inquiry'}</small><b>{product.name}</b><p>{product.skus[Number(context.sku??0)]?.name??product.skus[0]?.name}</p></div><Link href={`/product/${product.slug}`}>{th?'ดูสินค้า':'View Product'}</Link></>:<><Icon name="partnerShop"/><div><small>{th?'กำลังติดต่อร้านค้า':'Shop support inquiry'}</small><b>{context.partnerShop??context.store}</b></div><Link href={context.partnerShop?`/shops/${context.partnerShop}`:`/store/${context.store}`}>{th?'ดูร้านค้า':'View Store'}</Link></>}</section>}
