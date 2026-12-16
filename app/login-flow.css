@@ -1,0 +1,38 @@
+/* Shared Member Code login UI for /login and the direct guest /me surface. */
+.member-auth-entry{width:min(calc(100% - 24px),560px);margin-inline:auto;padding:14px 0 calc(96px + env(safe-area-inset-bottom));gap:12px}
+.member-auth-entry.member-auth-direct{position:relative;width:min(100%,720px);padding:0 0 calc(92px + env(safe-area-inset-bottom));background:linear-gradient(155deg,#fff 0,#fff7f8 50%,#fdeff1 100%);overflow:hidden}
+.member-auth-direct::before,.member-auth-direct::after{content:"";position:absolute;z-index:0;border-radius:50%;background:#fcebed;pointer-events:none}
+.member-auth-direct::before{width:65vw;height:65vw;max-width:460px;max-height:460px;inset-block-start:96px;inset-inline-end:-36vw;opacity:.65}
+.member-auth-direct::after{width:82vw;height:36vw;max-width:580px;max-height:260px;inset-block-end:70px;inset-inline-start:-28vw;transform:rotate(18deg);opacity:.7}
+.member-direct-login{position:relative;z-index:1;width:100%}
+.member-direct-login--me{padding:46px 16px 34px}
+.member-direct-welcome{margin:0 auto 28px;text-align:center;max-width:600px}
+.member-direct-welcome>span{display:block;margin-bottom:10px;color:var(--mdg-red);font-size:.65rem;font-weight:700;letter-spacing:.42em}
+.member-direct-welcome h1{margin:0;color:var(--ink);font-size:clamp(1.75rem,8vw,2.65rem);line-height:1.24;letter-spacing:-.02em}
+.member-direct-welcome h1 strong{color:var(--mdg-red)}
+.member-direct-welcome p{max-width:36rem;margin:12px auto 0;color:var(--muted);font-size:clamp(.76rem,3.5vw,.92rem);line-height:1.75;text-wrap:balance}
+.member-direct-login-card{width:min(100%,560px);margin-inline:auto;padding:22px 20px 24px;border:1px solid #f0e3e5;border-radius:24px;background:#fffffff2;box-shadow:0 18px 45px #69131d14;backdrop-filter:blur(7px)}
+.member-direct-login-card>header{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:14px;margin-bottom:22px}
+.member-direct-login-card>header>i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff0f2,#ffe1e5);color:var(--mdg-red)}
+.member-direct-login-card>header svg{width:32px;height:32px}
+.member-direct-login-card>header span{min-width:0}
+.member-direct-login-card h2,.member-direct-login-card>header p{margin:0}
+.member-direct-login-card h2{color:var(--ink);font-size:1.3rem;line-height:1.35}
+.member-direct-login-card>header p{margin-top:2px;color:var(--muted);font-size:.76rem}
+.member-direct-login-card form{display:grid;gap:8px}
+.member-direct-login-card label{color:var(--ink);font-size:.76rem;font-weight:650}
+.member-direct-login-card input{width:100%;min-height:50px;margin-top:6px;padding:12px 14px;border:1px solid #d7dce5;border-radius:13px;background:#fff;color:var(--ink);font-size:.82rem}
+.member-direct-login-card input:focus{border-color:var(--mdg-red);outline:3px solid #fce8ea}
+.auth-password{position:relative;display:block}
+.auth-password input{padding-inline-end:52px;margin-top:0}
+.auth-password-toggle{position:absolute;inset-block:3px;inset-inline-end:3px;width:46px;border:0;border-radius:11px;background:transparent;color:#475467;display:grid;place-items:center;cursor:pointer}
+.auth-password-toggle:focus-visible{outline:3px solid #f6c9cf}
+.member-forgot-password{justify-self:end;min-height:44px;margin-top:2px;display:flex;align-items:center;color:var(--mdg-red);font-size:.72rem;font-weight:700}
+.member-login-error-message{margin:0;padding:10px 12px;border-radius:11px;background:#fff0f2;color:#b42318;font-size:.7rem;line-height:1.5}
+.member-direct-login-submit{width:100%;min-height:50px;margin-top:16px;padding:0 18px;border:0;border-radius:13px;background:linear-gradient(110deg,#ef2436,var(--mdg-red));color:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;font-size:.88rem;font-weight:750;box-shadow:0 10px 22px #c5162530}
+.system-cta-arrow{width:20px;height:20px;display:block;flex:none;transform:rotate(180deg);stroke-width:2.2}.member-direct-login-submit>.system-cta-arrow{grid-column:3;justify-self:end}.member-direct-login-submit:disabled{cursor:wait;opacity:.65}
+.member-login-separator{margin:17px 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;color:#98a2b3;font-size:.7rem}.member-login-separator::before,.member-login-separator::after{content:"";height:1px;background:#eaecf0}
+.member-direct-register{width:100%;min-height:48px;padding:0 16px;border:1px solid var(--mdg-red);border-radius:13px;color:var(--mdg-red);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;font-size:.82rem;font-weight:750}.member-direct-register>span:first-child{grid-column:1;justify-self:end;margin-inline-end:8px;font-size:1.1rem}.member-direct-register>.system-cta-arrow{grid-column:3;justify-self:end}
+.auth-login-page{width:min(calc(100% - 24px),560px);margin:18px auto calc(96px + env(safe-area-inset-bottom));padding:16px}.auth-login-page>.system-back-button{margin-inline-start:-8px}.auth-official-brand{margin:4px 0 18px;display:flex;align-items:center;justify-content:center;gap:12px}.auth-official-brand>img{width:66px;height:66px;object-fit:contain}.auth-official-brand>span{display:grid}.auth-official-brand b{color:var(--mdg-red);font-size:1.05rem}.auth-official-brand small{color:var(--muted);font-size:.68rem}.member-direct-login--page .member-direct-login-card{box-shadow:0 14px 38px #69131d14}
+@media(max-width:420px){.member-direct-login--me{padding:36px 12px 26px}.member-direct-welcome{margin-bottom:22px}.member-direct-welcome>span{margin-bottom:7px;font-size:.58rem}.member-direct-welcome p{margin-top:9px}.member-direct-login-card{padding:18px 16px 20px;border-radius:21px}.member-direct-login-card>header{grid-template-columns:52px minmax(0,1fr);gap:12px;margin-bottom:18px}.member-direct-login-card>header>i{width:52px;height:52px}.member-direct-login-card h2{font-size:1.16rem}.auth-login-page{margin-top:10px;padding:10px 0}.auth-official-brand>img{width:58px;height:58px}}
+@media(max-width:340px){.member-direct-login--me{padding-inline:10px}.member-direct-welcome h1{font-size:1.6rem}.member-direct-login-card{padding-inline:13px}.member-direct-login-card>header{grid-template-columns:48px minmax(0,1fr)}.member-direct-login-card>header>i{width:48px;height:48px}.member-direct-login-card h2{font-size:1.08rem}}

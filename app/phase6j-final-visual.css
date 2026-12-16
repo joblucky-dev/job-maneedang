@@ -1,0 +1,2 @@
+.product-topbar .product-context{min-width:0;margin:0;padding:0 10px;color:var(--navy);font-size:.9rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:800px){.product-topbar{display:grid;max-width:1440px;margin-inline:auto}}

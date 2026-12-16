@@ -1,0 +1,10 @@
+.income-total> b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.income-total>.income-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,8vw,72px);margin-top:11px;padding-top:10px;border-top:1px solid #ffffff2b}
+.income-split span{min-width:0;display:flex;flex-direction:column;color:#c8d7ef;font-size:.62rem}
+.income-split b{color:#fff;font-size:clamp(.76rem,3vw,1rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+.income-pending{text-align:right;align-items:flex-end}
+.income-tile i svg{width:24px;height:24px}
+.income-tile b{font-variant-numeric:tabular-nums}
+.order-status-grid i{width:28px;height:28px}
+.order-status-grid i>svg{width:24px;height:24px}
+@media(max-width:330px){.income-total>.income-split{grid-template-columns:1fr;gap:8px}.income-pending{text-align:left;align-items:flex-start}}

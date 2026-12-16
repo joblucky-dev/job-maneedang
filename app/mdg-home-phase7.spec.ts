@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+
+const read=(path:string)=>readFileSync(resolve(process.cwd(),path),'utf8');
+const catalog=read('src/app/_marketplace/real-catalog.tsx');
+const api=read('../api/src/phase4/phase4.service.ts');
+const css=read('src/app/mdg-red-marketplace.css');
+const admin=read('src/app/admin/promotions/page.tsx');
+const chrome=read('src/app/_social/app-chrome.tsx');
+
+for(const asset of ['public/brand/mdg-mark-red-white.webp','public/promotions/mdg-marketplace-red-approved.jpeg',...['north','northeast','central','south','east','west'].map(region=>`public/regions/${region}.webp`)])assert.equal(existsSync(resolve(process.cwd(),asset)),true,`Missing approved/presentation asset: ${asset}`);
+for(const token of ['#d71920','#a90f18','#e31b23','#f4f5f7','#d9dee5','#c8ced8','#172033','#667085'])assert.ok(css.toLowerCase().includes(token),`Missing approved color ${token}`);
+for(const marker of ['PromotionHero','RegionCards','ของดีทั่วไทย','สินค้าแนะนำและสินค้าใหม่','แบรนด์ยอดนิยม','province-filters','prefers-reduced-motion'])assert.ok((catalog+css).includes(marker),`Missing Home/Thai goods contract: ${marker}`);
+assert.ok(catalog.indexOf("'แบรนด์ยอดนิยม'")<catalog.indexOf("'สินค้าแนะนำและสินค้าใหม่'"),'Popular brands must render before recommended products');
+assert.match(chrome,/const redScope=true/);
+for(const copy of ['MDG Marketplace','ของดี มีคุณภาพ เพื่อทุกคน'])assert.ok(chrome.includes(copy),`Missing approved header copy: ${copy}`);
+assert.match(chrome,/mdg-mark-red-white\.webp/);
+assert.match(chrome,/Icon name="camera"/);
+assert.match(chrome,/social-search-camera" type="button" disabled/);
+assert.match(chrome,/router\.push\(query\?`\/search\?keyword=/);
+for(const sharedThemeMarker of ['--blue:var(--mdg-red)','--navy:var(--mdg-deep-red)','social-bottom a.active','settings-card button','market-hero'])assert.ok(css.includes(sharedThemeMarker),`Missing shared MDG theme override: ${sharedThemeMarker}`);
+assert.match(css,/body\.mdg-red-app/);
+assert.match(api,/promotions:\[\],promotionDataGap:'PROMOTION_BANNER_DATA_GAP'/);
+assert.match(api,/THAI_GOODS_PROVINCE_DATA_GAP/);
+assert.match(catalog,/mdg-marketplace-red-approved\.jpeg/);
+assert.match(catalog,/href="\/search" className="mdg-promotion-slide"/);
+assert.doesNotMatch(api,/isFeatured:true,products:\{some:visibleProduct\}/);
+assert.match(api,/orderBy:\[\{isFeatured:'desc'\},\{sortOrder:'asc'\}/);
+assert.doesNotMatch(admin,/useState|Create Demo Campaign|DEMO products|LOCAL STATE ONLY/);
+assert.match(admin,/PROMOTION_BANNER_DATA_GAP/);
+for(const forbidden of ['/api/v1/cart/items','checkout','payment','order','KEX'])assert.doesNotMatch(read('src/app/thai-goods/[region]/page.tsx')+read('src/app/thai-goods/page.tsx'),new RegExp(forbidden,'i'));
+assert.match(css,/@media\(max-width:680px\)/);
+assert.match(css,/overflow-x:auto/);
+assert.match(css,/object-fit:(?:contain|cover)/);
+console.log('Phase 7 MDG red Home, Promotion fail-closed, Thai goods and responsive contracts passed');

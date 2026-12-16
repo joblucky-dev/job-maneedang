@@ -1,0 +1,21 @@
+/* Phase 6G.1 rendered-layout closure. Loaded last to prevent legacy visual overrides. */
+.settings-page>.subpage-header{width:100%;min-height:52px;padding:0;background:transparent}
+.settings-page>.subpage-header>button{flex:0 0 44px;width:44px;height:44px}
+.settings-page>.subpage-header>h1{text-align:start;font-size:1.1rem}
+.settings-intro{display:grid;gap:8px}
+.settings-intro>p{margin:0;color:var(--muted)}
+
+.profile-edit-card>.profile-photo-control{order:-1;width:100%;min-height:0;height:auto;padding:10px 12px;align-items:center;overflow:visible}
+.profile-photo-control>.profile-photo.large{box-sizing:border-box;flex:0 0 96px;width:96px;height:96px;min-width:96px;min-height:96px;max-width:96px;max-height:96px;aspect-ratio:1/1;border-radius:50%;overflow:hidden}
+.profile-photo-control>.profile-photo.large>img{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50%}
+.profile-photo-control>div:last-child{min-width:0;align-content:center}
+.profile-photo-control small{max-width:420px;font-size:.7rem;line-height:1.45}
+@media(min-width:768px){.profile-photo-control>.profile-photo.large{flex-basis:104px;width:104px;height:104px;min-width:104px;min-height:104px;max-width:104px;max-height:104px}}
+
+.order-status-grid{grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
+.order-status-grid>a{width:100%;height:100%;min-width:0;min-height:76px;padding:7px 2px;align-items:center;justify-content:flex-start;text-align:center}
+.order-status-grid i{flex:0 0 28px;width:28px;height:28px;margin-inline:auto}
+.order-status-grid i>em{inset-block-start:-7px;inset-inline-end:-9px;min-width:18px;height:18px;line-height:18px}
+.order-status-grid span{width:100%;min-height:2.6em;display:grid;place-items:start center;text-align:center}
+.order-center-page>.subpage-header{position:sticky;inset-block-start:0;z-index:32;background:#f8fafc}
+.order-center-page>.order-tabs{inset-block-start:52px;z-index:31}

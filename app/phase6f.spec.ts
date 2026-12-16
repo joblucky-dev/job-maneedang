@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+const read=(file:string)=>readFileSync(resolve(process.cwd(),file),'utf8');
+const profile=read('src/app/me/profile/profile.tsx');
+assert.doesNotMatch(profile,/name="avatarUrl"|placeholder="https:\/\/"/);for(const marker of ['profile.changePhoto','profile.takePhoto','profile.choosePhoto','profile.savePhoto','profile.cancelPhoto','profile.uploading','profile.processing','image/jpeg,image/png,image/webp','maxPhotoBytes','URL.createObjectURL','URL.revokeObjectURL','/api/v1/account/profile-photo'])assert.match(profile,new RegExp(marker.replace('.','\.')));assert.doesNotMatch(profile,/avatarUrl:form\.get|profile\.removePhoto|profile\.providerPending/);
+const home=read('src/app/page.tsx')+read('src/app/_marketplace/real-catalog.tsx');assert.match(home,/PromotionHero/);assert.doesNotMatch(home,/market-hero|CommunityStories|brand-strip|DEMO BRANDS/);assert.ok(home.indexOf('{data&&<PromotionHero')<home.indexOf('data?.categories.map')&&home.indexOf('data?.categories.map')<home.indexOf('{products.length>0&&<RealProductGrid'));
+const categories=read('src/app/categories/page.tsx')+read('src/app/categories/categories-preview.tsx');assert.match(categories,/SubpageHeader/);assert.match(categories,/category-grid/);assert.doesNotMatch(categories,/← หน้าแรก|className="cards"/);
+const css=read('src/app/phase6f.css');assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);assert.match(css,/@media\(min-width:700px\)/);assert.match(css,/@media\(min-width:1100px\)/);
+const dashboard=read('src/app/me/member-dashboard.tsx');assert.match(dashboard,/refundCancelled:'handMoney'/);const icons=read('src/app/_social/icons.tsx');assert.match(icons,/handMoney:/);assert.doesNotMatch(dashboard,/refundCancelled:'refund'/);
+const chat=read('src/app/chat/page.tsx');assert.match(chat,/SocialRouteHeader kind="chat"/);const routeHeader=read('src/app/_social/social-route-header.tsx');assert.match(routeHeader,/href="\/friends"/);assert.match(routeHeader,/name="userPlus"/);const friends=read('src/app/_social/social-preview.tsx');assert.match(friends,/\['find','findFriends'\]/);assert.match(friends,/profile\.handle/);assert.doesNotMatch(friends,/phone|email|nationalId|bankAccount/);
+const apiDto=read('../api/src/account/dto.ts');assert.doesNotMatch(apiDto,/ProfileDto[^\n]*avatarUrl/);const apiService=read('../api/src/account/account.service.ts');assert.doesNotMatch(apiService,/dto\.avatarUrl/);
+console.log('Phase 6F profile photo, categories, promotion, order icon, and discovery contracts passed');

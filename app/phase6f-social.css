@@ -1,0 +1,4 @@
+.phase6f-nested>.social-shell>.social-title:first-child{display:none}
+.phase6f-nested>.social-shell{padding-block-start:12px}
+.phase6f-route-wrapper>.subpage-header{width:min(100%,1180px);margin-inline:auto;padding-inline:5vw;background:#fff;border-block-end:1px solid var(--silver)}
+.phase6f-route-wrapper .checkout-page>a:first-child,.phase6f-route-wrapper .market-head>a:first-child{display:none}
