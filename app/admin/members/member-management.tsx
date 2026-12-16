@@ -1,0 +1,47 @@
+'use client';
+import {useRef,useState,type FormEvent} from 'react';
+import {AdminShell} from '../admin-shell';
+import {companyProductsRequest as request} from '../company-products/company-products-api';
+import styles from './member-management.module.css';
+type Kind='DAYS'|'POINTS'|'ADMIN_PV'|'TIER'|'ACTIVATE';
+type Member={id:string;memberCode:string;user?:{displayName:string;status:string};name?:string;oldPosition?:string;status?:string};
+type Values={memberId?:string;memberCode:string;name:string;tier?:string|null;oldPosition?:string;accountStatus?:string|null;activeUntil?:string|null;points?:string;administrativePv?:string;qualificationPv?:string};
+type Summary=Values&{history?:{id:string;kind:string;createdAt:string;reason:string;actorUserId:string;before:Values;after:Values}[]};
+type Review={before:Values;after:Values;reviewToken:string;canActivate?:boolean;nextStep?:string};
+const base='/api/v1/admin/member-management';
+const labels:Record<Kind,string>={DAYS:'เติมวัน',POINTS:'เติมแต้ม',ADMIN_PV:'ปรับ PV',TIER:'มอบตำแหน่ง',ACTIVATE:'เปิดสิทธิ์สมาชิกเดิม'};
+const days=(v:string|null|undefined)=>v?Math.max(0,Math.ceil((Date.parse(v)-Date.now())/86400000)):0;
+const date=(v:string|null|undefined)=>v?new Date(v).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}):'—';
+const fields:[keyof Values,string][]=[['memberCode','รหัสสมาชิก'],['tier','ตำแหน่ง'],['accountStatus','สถานะบัญชี'],['activeUntil','ใช้งานได้ถึง'],['points','แต้ม'],['administrativePv','PV ปรับสิทธิ์'],['qualificationPv','PV คุณสมบัติเดิม']];
+function Content({initialKind}:{initialKind:Kind}){
+ const [kind,setKind]=useState<Kind>(initialKind),[query,setQuery]=useState(''),[members,setMembers]=useState<Member[]>([]),[selected,setSelected]=useState<Member|null>(null),[summary,setSummary]=useState<Summary|null>(null),[review,setReview]=useState<Review|null>(null),[payload,setPayload]=useState<Record<string,unknown>|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const lock=useRef(false),searchVersion=useRef(0);
+ async function run(fn:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{await fn();}catch(e){setError(e instanceof Error?e.message:'ดำเนินการไม่สำเร็จ');}finally{lock.current=false;setBusy(false);}}
+ async function search(event:FormEvent){event.preventDefault();const version=++searchVersion.current;await run(async()=>{const result=await request<Member[]>(`${base}/${kind==='ACTIVATE'?'legacy':'members'}?q=${encodeURIComponent(query.trim())}`);if(version===searchVersion.current){setMembers(result);setSelected(null);setSummary(null);setReview(null);if(!result.length)setNotice('ไม่พบสมาชิกที่ตรงกับข้อมูลค้นหา');}});}
+ async function select(member:Member){await run(async()=>{setSelected(member);setReview(null);setPayload(null);setSummary(kind==='ACTIVATE'?null:await request<Summary>(`${base}/members/${member.id}`));});}
+ function changeKind(value:Kind){setKind(value);setSelected(null);setSummary(null);setReview(null);setMembers([]);setPayload(null);setError('');setNotice('');}
+ function preview(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();const form=new FormData(event.currentTarget);
+  void run(async()=>{
+   if(!selected)return;
+   const input:Record<string,unknown>={reason:String(form.get('reason')),idempotencyKey:crypto.randomUUID()};
+   if(kind==='ACTIVATE')input.identityReference=String(form.get('identityReference'));
+   else {input.kind=kind;if(kind==='TIER'){input.targetTier=String(form.get('tier'));input.allowDowngrade=form.get('downgrade')==='yes';}else input.amount=String(form.get('amount'));}
+   const result=await request<Review>(`${base}/${kind==='ACTIVATE'?'legacy':'members'}/${selected.id}/preview`,'POST',input);
+   setPayload(input);setReview(result);
+  });
+ }
+ async function confirm(action='confirm'){await run(async()=>{if(!selected||!review||!payload)return;await request(`${base}/${kind==='ACTIVATE'?'legacy':'members'}/${selected.id}/${action}`,'POST',{...payload,reviewToken:review.reviewToken});setReview(null);setPayload(null);if(kind!=='ACTIVATE')setSummary(await request<Summary>(`${base}/members/${selected.id}`));setNotice(action==='invite'?'ส่งอีเมลให้สมาชิกตั้งรหัสผ่านแล้ว จากนั้นตรวจข้อมูลและเปิดสิทธิ์อีกครั้ง':'บันทึกสำเร็จ พร้อมประวัติผู้อนุมัติและเวลาทำรายการ');});}
+ return <main className={styles.page}><header><small>สมาชิก / CRM · Corporate OWNER</small><h1>จัดการสมาชิกและปรับสิทธิ์</h1><p>ค้นหาสมาชิก ตรวจค่าเดิมและค่าใหม่ แล้วจึงยืนยันการปรับสิทธิ์</p><a href="/admin/legacy-import">นำเข้าสมาชิกเก่า CSV / Excel</a></header>
+ <nav className={styles.tabs} aria-label="เครื่องมือสมาชิก">{(Object.keys(labels) as Kind[]).map(k=><button key={k} aria-pressed={kind===k} disabled={busy} onClick={()=>changeKind(k)}>{labels[k]}</button>)}</nav>
+ {error&&<p className={styles.error} role="alert">{error}</p>}{notice&&<p role="status" className={styles.notice}>{notice}</p>}
+ <section className={styles.card}><h2>{labels[kind]}</h2><form className={styles.search} onSubmit={search}><label>{kind==='ACTIVATE'?'ค้นหาด้วยรหัสสมาชิกเต็มหรือชื่อ–นามสกุลเต็ม':'ค้นหาด้วยรหัสสมาชิกหรือชื่อ'}<input value={query} onChange={e=>setQuery(e.target.value)} minLength={2} maxLength={100} required placeholder="รหัสสมาชิก / ชื่อ"/></label><button disabled={busy}>ค้นหา</button></form><div className={styles.results}>{members.map(m=><button key={m.id} disabled={busy} aria-pressed={selected?.id===m.id} onClick={()=>void select(m)}><strong>{m.memberCode}</strong><span>{m.user?.displayName??m.name}</span><small>{m.user?.status??m.status}</small></button>)}</div></section>
+ {selected&&<section className={styles.card}><h2>{selected.memberCode} · {selected.user?.displayName??selected.name}</h2>{summary&&<dl className={styles.summary}>{fields.slice(1).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{key==='activeUntil'?`${date(summary.activeUntil)} (${days(summary.activeUntil)} วันคงเหลือ)`:String(summary[key]??'—')}</dd></div>)}</dl>}
+ {!review&&<form onSubmit={preview}><fieldset disabled={busy}><legend>{labels[kind]}</legend>{kind==='TIER'?<><label>ตำแหน่งใหม่<select name="tier" defaultValue="MC">{['MB','MC','MD','ST','SST'].map(t=><option key={t}>{t}</option>)}</select></label><label className={styles.check}><input type="checkbox" name="downgrade" value="yes"/>ยืนยันหากเป็นการลดตำแหน่ง</label></>:kind==='ACTIVATE'?<><p>ตรวจตัวตนกับทะเบียนที่นำเข้า และให้สมาชิกยืนยันอีเมล/ตั้งรหัสผ่านก่อนเปิดสิทธิ์</p><label>เลขอ้างอิงการตรวจยืนยันตัวตน<input name="identityReference" required minLength={3} maxLength={160}/></label></>:<label>จำนวนที่ต้องการเพิ่ม ({kind==='DAYS'?'วัน':kind==='POINTS'?'แต้ม':'PV'})<input name="amount" type="number" min={kind==='ADMIN_PV'?'0.01':'1'} max={kind==='DAYS'?'36500':'999999999'} step={kind==='ADMIN_PV'?'0.01':'1'} required/></label>}
+ <label>เหตุผล<input name="reason" required minLength={8} maxLength={500}/></label><p className={styles.hint}>{kind==='DAYS'?'เติมเฉพาะ Active Days ไม่เปลี่ยนวันสะสมสินค้าหรือ PV คุณสมบัติ':kind==='ADMIN_PV'?'PV ปรับสิทธิ์เก็บแยกจาก PV ซื้อสินค้า ไม่มีผลต่อโบนัส Binary หรือเลื่อนตำแหน่งอัตโนมัติ':kind==='TIER'?'สิทธิ์รับรายได้ยังต้องผ่าน Active Days และนโยบายคอมมิชชันที่มีผล':'ทุกการปรับมีประวัติ ไม่สร้างคำสั่งซื้อหรือยอดเงิน'}</p><button>ตรวจสอบก่อนยืนยัน</button></fieldset></form>}
+ {review&&<section aria-label="ตรวจสอบก่อนยืนยัน"><h3>ค่าเดิม → ค่าใหม่</h3><div className={styles.table}><table><thead><tr><th>รายการ</th><th>เดิม</th><th>ใหม่</th></tr></thead><tbody>{fields.filter(([key])=>review.before[key]!==undefined||review.after[key]!==undefined).map(([key,label])=><tr key={key}><th>{label}</th><td>{key==='activeUntil'?`${date(review.before.activeUntil)} (${days(review.before.activeUntil)} วัน)`:String(review.before[key]??'—')}</td><td>{key==='activeUntil'?`${date(review.after.activeUntil)} (${days(review.after.activeUntil)} วัน)`:String(review.after[key]??'—')}</td></tr>)}</tbody></table></div><p>เหตุผล: {String(payload?.reason??'')}</p><p className={styles.hint}>ยืนยันว่าข้อมูลเป็นสมาชิกบริษัทมณีแดง และตรวจสอบสิทธิ์ก่อนบันทึกแล้ว</p><div className={styles.actions}><button disabled={busy} onClick={()=>void confirm(kind==='ACTIVATE'&&!review.canActivate?'invite':'confirm')}>{kind==='ACTIVATE'&&!review.canActivate?'ส่งอีเมลให้สมาชิกยืนยันตัวตน':'ยืนยันบันทึก'}</button><button className={styles.secondary} disabled={busy} onClick={()=>{setReview(null);setPayload(null);}}>กลับไปแก้ไข</button></div></section>}
+ </section>}
+ {summary?.history&&<section className={styles.card}><h2>ประวัติการปรับสิทธิ์</h2>{summary.history.length?<div className={styles.table}><table><thead><tr><th>วันเวลา</th><th>รายการ</th><th>ค่าเดิม → ค่าใหม่</th><th>เหตุผล</th><th>ผู้อนุมัติ</th></tr></thead><tbody>{summary.history.map(h=><tr key={h.id}><td>{date(h.createdAt)}</td><td>{labels[h.kind as Kind]??h.kind}</td><td>{h.kind==='DAYS'?`${date(h.before.activeUntil)} → ${date(h.after.activeUntil)}`:h.kind==='POINTS'?`${h.before.points} → ${h.after.points}`:h.kind==='ADMIN_PV'?`${h.before.administrativePv} → ${h.after.administrativePv}`:`${h.before.tier??'—'} → ${h.after.tier??'—'}`}</td><td>{h.reason}</td><td>{h.actorUserId}</td></tr>)}</tbody></table></div>:<p>ยังไม่มีประวัติการปรับสิทธิ์ผ่านเครื่องมือนี้</p>}</section>}
+ </main>;
+}
+export function MemberManagement({initialKind='DAYS'}:{initialKind?:Kind}){return <AdminShell><Content initialKind={initialKind}/></AdminShell>;}

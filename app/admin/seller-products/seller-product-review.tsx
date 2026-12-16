@@ -1,0 +1,78 @@
+'use client';
+import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
+import {ProductEditor} from '../../merchant/products/product-editor';
+import {filterSellerProducts,reviewLabels,sellerRequest,type SellerCatalog,type SellerImage,type SellerProduct,type SellerSku} from './seller-products-api';
+
+const date=(value:string|null)=>value?new Date(value).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'—';
+const money=(value:string)=>Number(value).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+type Action='start-review'|'approve'|'request-revision'|'reject'|'publish'|'suspend'|'archive'|'pv-review'|'image-approve'|'image-reject';
+const actionLabels:Record<Action,string>={'start-review':'เริ่มตรวจสอบ',approve:'อนุมัติสินค้า','request-revision':'ส่งกลับแก้ไข',reject:'ปฏิเสธ',publish:'เปิดขาย',suspend:'ปิดขาย',archive:'เก็บถาวร','pv-review':'กำหนด PV','image-approve':'อนุมัติรูป','image-reject':'ปฏิเสธรูป'};
+type Pending={product:SellerProduct;action:Action;sku?:SellerSku;image?:SellerImage};
+function Thumbnail({id,name}:{id:string;name:string}){const[failed,setFailed]=useState(false);return failed?<span>ไม่สามารถแสดงรูป</span>:<img src={`/api/v1/product-media/owned/${id}/card`} alt={name} width={56} height={56} onError={()=>setFailed(true)}/>}
+
+export function SellerProductReview(){
+ const [data,setData]=useState<SellerCatalog|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);
+ const [filters,setFilters]=useState({query:'',shop:'',province:'',category:'',status:''}),[page,setPage]=useState(1);
+ const [selected,setSelected]=useState<{id:string;edit:boolean;version:number}|null>(null),[images,setImages]=useState<SellerImage[]>([]),[imageError,setImageError]=useState('');
+ const [pending,setPending]=useState<Pending|null>(null),[busy,setBusy]=useState(false),[refreshRequired,setRefreshRequired]=useState(false),[feedback,setFeedback]=useState<{error:boolean;text:string}|null>(null);
+ const lock=useRef(false),panel=useRef<HTMLElement>(null),dialog=useRef<HTMLDialogElement>(null);
+ const refresh=useCallback(async(signal?:AbortSignal)=>{try{const next=await sellerRequest<SellerCatalog>('/api/v1/admin/seller-products','GET',undefined,signal);if(signal?.aborted)return;setData(next);setError('');setRefreshRequired(false);setSelected(current=>current&&!next.products.some(p=>p.id===current.id)?null:current);return next}catch(e){if(signal?.aborted)return;setData(null);setError(e instanceof Error?e.message:'โหลดสินค้าไม่สำเร็จ');throw e}finally{if(!signal?.aborted)setLoading(false)}},[]);
+ useEffect(()=>{const c=new AbortController();void refresh(c.signal).catch(()=>{});return()=>c.abort()},[refresh]);
+ const selectedProduct=data?.products.find(p=>p.id===selected?.id);
+ useEffect(()=>{if(!selected)return;const c=new AbortController();setImages([]);setImageError('');void sellerRequest<SellerImage[]>(`/api/v1/merchant/products/${selected.id}/media`,'GET',undefined,c.signal).then(value=>{if(!c.signal.aborted)setImages(value)}).catch(e=>{if(!c.signal.aborted)setImageError(e.message)});return()=>c.abort()},[selected]);
+ useEffect(()=>{if(selected){panel.current?.focus({preventScroll:true});panel.current?.scrollIntoView({block:'start',behavior:'smooth'})}},[selected?.id]);
+ useEffect(()=>{if(pending){dialog.current?.showModal();return()=>dialog.current?.close()}},[pending]);
+ const reload=()=>{if(lock.current)return;setLoading(true);void refresh().then(()=>setSelected(s=>s?{...s,version:s.version+1}:null)).catch(()=>{})};
+ const open=(product:SellerProduct,edit=false)=>{setFeedback(null);setSelected(s=>({id:product.id,edit,version:(s?.version??0)+1}))};
+ const ask=(product:SellerProduct,action:Action,sku?:SellerSku,image?:SellerImage)=>{setFeedback(null);setPending({product,action,sku,image})};
+ const mutate=async(event:FormEvent<HTMLFormElement>)=>{
+  event.preventDefault();if(!pending||lock.current||refreshRequired)return;
+  const {product,action,sku,image}=pending,form=new FormData(event.currentTarget),reason=String(form.get('reason')).trim();
+  if(reason.length<3){setFeedback({error:true,text:'กรุณาระบุเหตุผลอย่างน้อย 3 ตัวอักษร'});return}
+  lock.current=true;setBusy(true);setFeedback(null);let written=false;
+  try{
+   const base=`/api/v1/admin/seller-products/${product.id}`;
+   if(action==='pv-review')await sellerRequest(`${base}/pv-review`,'PATCH',{skuId:sku!.id,requestedPv:String(form.get('pv')),reason});
+   else if(action==='archive')await sellerRequest(`${base}/archive`,'POST',{confirm:true,reason});
+   else if(action==='image-approve'||action==='image-reject')await sellerRequest(`${base}/media/${image!.id}/review`,'POST',{approved:action==='image-approve',reason});
+   else await sellerRequest(`/api/v1/admin/products/${product.id}/${action}`,'POST',{note:reason});
+   written=true;setPending(null);await refresh();setSelected(s=>s?{...s,version:s.version+1}:null);setFeedback({error:false,text:`${actionLabels[action]}สำเร็จ · โหลดสถานะล่าสุดแล้ว`});
+  }catch(e){setRefreshRequired(written);setFeedback({error:true,text:written?'บันทึกแล้ว แต่โหลดสถานะล่าสุดไม่สำเร็จ กรุณาโหลดใหม่ก่อนทำรายการต่อ':e instanceof Error?e.message:'ดำเนินการไม่สำเร็จ'});if([401,403,404].includes((e as {status?:number}).status??0)){setPending(null);setData(null);setSelected(null);setError('สิทธิ์หรือสินค้าเปลี่ยนแปลง กรุณาโหลดสถานะล่าสุด')}}
+  finally{lock.current=false;setBusy(false)}
+ };
+ const all=data?.products??[],products=filterSellerProducts(all,filters),pages=Math.max(1,Math.ceil(products.length/20)),currentPage=Math.min(page,pages),visible=products.slice((currentPage-1)*20,currentPage*20);
+ const shops=[...new Map(all.map(p=>[p.partner.id,p.partner])).values()],categories=[...new Map(all.map(p=>[p.category.id,p.category])).values()];
+ const filter=(key:keyof typeof filters,value:string)=>{setFilters(s=>({...s,[key]:value}));setPage(1)};
+ const blocked=busy||refreshRequired||loading;
+ return <section className="company-products-ui company-product-list seller-review-ui">
+  <header className="admin-page-heading"><h1>สินค้า Seller</h1><p>ตรวจสินค้าและกำหนด PV เฉพาะร้านในบริษัทที่ได้รับสิทธิ์ · {data?`${all.length} สินค้า`:'—'}</p></header>
+  {feedback&&!pending&&<p className={`company-feedback ${feedback.error?'is-error':'is-success'}`} role={feedback.error?'alert':'status'}>{feedback.text}</p>}
+  <div className="company-list-toolbar seller-review-filters">
+   <label>ค้นหาสินค้า<input type="search" placeholder="ชื่อสินค้า / SKU / ชื่อร้าน" value={filters.query} onChange={e=>filter('query',e.target.value)}/></label>
+   <label>ร้าน Seller<select value={filters.shop} onChange={e=>filter('shop',e.target.value)}><option value="">ทุกร้านในบริษัท</option>{shops.map(p=><option key={p.id} value={p.id}>{p.businessName}</option>)}</select></label>
+   <label>จังหวัด<select value={filters.province} onChange={e=>filter('province',e.target.value)}><option value="">ทุกจังหวัด</option>{data?.regions.map(r=><optgroup key={r.slug} label={r.nameTh}>{r.provinces.map(p=><option key={p}>{p}</option>)}</optgroup>)}</select></label>
+   <label>หมวดหมู่<select value={filters.category} onChange={e=>filter('category',e.target.value)}><option value="">ทุกหมวดหมู่</option>{categories.map(c=><option key={c.id} value={c.id}>{c.nameTh}</option>)}</select></label>
+   <label>สถานะ<select value={filters.status} onChange={e=>filter('status',e.target.value)}><option value="">ทุกสถานะ</option>{['DRAFT','PENDING_REVIEW','REVISION_REQUIRED','REJECTED','APPROVED'].map(s=><option key={s} value={s}>{reviewLabels[s]}</option>)}<option value="PUBLISHED">เปิดขาย</option><option value="UNPUBLISHED">ยังไม่เปิดขาย</option><option value="SUSPENDED">ปิดขาย</option></select></label>
+   <button type="button" className="secondary" disabled={busy||loading} onClick={reload}>โหลดสถานะล่าสุด</button>
+  </div>
+  {error&&<div role="alert"><p>โหลดรายการไม่สำเร็จ: {error}</p><button type="button" onClick={reload}>ลองใหม่</button></div>}
+  {loading&&<p role="status" aria-busy="true">กำลังโหลดสินค้า Seller…</p>}
+  {!loading&&data&&<><div className="company-list-scroll" role="region" aria-label="ตารางสินค้า Seller" tabIndex={0}><table><thead><tr>{['รูป','ชื่อสินค้า / SKU','ร้าน Seller','หมวดหมู่','ภูมิภาค / จังหวัด','ราคาขาย / สมาชิก','PV ที่เสนอ / อนุมัติ','วันสะสม','สต๊อก','สถานะตรวจสอบ / ขาย','ส่งตรวจ / อนุมัติ','จัดการ'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{visible.flatMap(p=>(p.skus.length?p.skus:[null]).map((sku,i)=>{const image=p.media.find(m=>m.isPrimary),published=p.publicationStatus==='PUBLISHED';return <tr key={`${p.id}-${sku?.id??'none'}`}><td>{image?<Thumbnail id={image.id} name={p.name}/>:<span>ไม่มีรูป</span>}</td><td><strong>{p.name}</strong><small>{sku?.skuCode??'ยังไม่มี SKU'}</small></td><td>{p.partner.businessName}</td><td>{p.category.nameTh}</td><td>{data.regions.find(r=>r.provinces.includes(p.originProvince??''))?.nameTh??'—'}<small>{p.originProvince??'—'}</small></td><td>{sku?`${money(sku.retailPrice)} บาท`:'—'}<small>สมาชิก {sku?`${money(sku.memberBasePrice)} บาท`:'—'}</small></td><td>{sku?.requestedPv??'—'} / {sku?.pvReview.approvedPv??'—'}<small>{sku?.pvReview.approvedPv===null?'รอนโยบาย/ตรวจ PV':''}</small></td><td>{sku?.attributes?.accumulationDays??'—'}</td><td>{sku?sku.inventoryBalances.reduce((n,b)=>n+b.available,0):'—'}</td><td><span className={`seller-review-badge is-${p.approvalStatus.toLowerCase()}`}>{reviewLabels[p.approvalStatus]??p.approvalStatus}</span><small>{published?'เปิดขาย':'ปิดขาย'}</small></td><td>{date(p.submittedAt)}<small>{date(p.approvedAt)}</small></td><td>{i===0?<div className="product-row-actions"><button type="button" className="secondary" onClick={()=>open(p)}>ดูรายละเอียด</button>{['DRAFT','REVISION_REQUIRED','APPROVED'].includes(p.approvalStatus)&&<button type="button" className="secondary" disabled={blocked} onClick={()=>open(p,true)}>แก้ไข</button>}<button type="button" role="switch" className="product-sale-switch" aria-label={`เปิด/ปิดขาย ${p.name}`} aria-checked={published} disabled={blocked||(!published&&p.approvalStatus!=='APPROVED')} title={!published&&p.approvalStatus!=='APPROVED'?'ต้องอนุมัติสินค้าก่อนเปิดขาย':'เปลี่ยนสถานะขายทั้งสินค้า'} onClick={()=>ask(p,published?'suspend':'publish')}><span className="product-switch-track" aria-hidden="true"><span/></span>{published?'เปิด':'ปิด'}</button></div>:<small>จัดการทั้งสินค้าที่แถวแรก</small>}</td></tr>}))}</tbody></table></div>{!products.length&&<section className="panel" role="status"><h2>{all.length?'ไม่พบสินค้าตามเงื่อนไข':'ยังไม่มีสินค้า Seller ให้ตรวจ'}</h2><p>{all.length?'ลองเปลี่ยนตัวกรองหรือคำค้น':'สินค้าของร้านที่บริษัทได้รับสิทธิ์จะปรากฏเมื่อ Seller บันทึกสินค้า'}</p></section>}<nav className="company-list-pagination" aria-label="หน้าสินค้า Seller"><button disabled={currentPage===1} onClick={()=>setPage(currentPage-1)}>ก่อนหน้า</button><span>หน้า {currentPage} / {pages} · {products.length} สินค้า</span><button disabled={currentPage===pages} onClick={()=>setPage(currentPage+1)}>ถัดไป</button></nav></>}
+  {selected&&selectedProduct&&<section className="seller-review-detail" ref={panel} tabIndex={-1} aria-label="ตรวจรายละเอียดสินค้า Seller">
+   <header><div><h2>{selectedProduct.name}</h2><p>{selectedProduct.partner.businessName} · {reviewLabels[selectedProduct.approvalStatus]}</p></div><button className="secondary" onClick={()=>setSelected(null)}>ปิดรายละเอียด</button></header>
+   <div className="product-row-actions">
+    {selectedProduct.approvalStatus==='SUBMITTED'&&<button className="button" disabled={blocked} onClick={()=>ask(selectedProduct,'start-review')}>เริ่มตรวจสอบ</button>}
+    {selectedProduct.approvalStatus==='UNDER_REVIEW'&&<><button className="secondary" disabled={blocked} onClick={()=>ask(selectedProduct,'request-revision')}>ส่งกลับแก้ไข</button><button className="secondary" disabled={blocked} onClick={()=>ask(selectedProduct,'reject')}>ปฏิเสธ</button></>}
+    {selectedProduct.approvalStatus==='UNDER_REVIEW'&&<button className="button" disabled={blocked} onClick={()=>ask(selectedProduct,'approve')}>อนุมัติสินค้า</button>}
+    <button className="product-delete-button" disabled={blocked} onClick={()=>ask(selectedProduct,'archive')}>เก็บถาวร</button>
+   </div>
+   <section className="panel"><h3>ตรวจ PV ตามนโยบายบริษัท</h3><p>PV จะมีผลเมื่อมีนโยบายและอัตรา SKU ที่อนุมัติแล้ว ระบบตรวจราคาและ PV อีกครั้งก่อนอนุมัติและเปิดขาย</p>{selectedProduct.skus.map(sku=><div className="seller-pv-row" key={sku.id}><strong>{sku.skuCode}</strong><span>เสนอ {sku.requestedPv??'—'} · อนุมัติ {sku.pvReview.approvedPv??'—'} PV</span><small>{sku.pvReview.policyVersion??'ยังไม่มีนโยบาย PV ที่ใช้ได้'}</small>{['SUBMITTED','UNDER_REVIEW','REVISION_REQUIRED'].includes(selectedProduct.approvalStatus)&&<button className="secondary" disabled={blocked} onClick={()=>ask(selectedProduct,'pv-review',sku)}>กำหนด PV {sku.skuCode}</button>}</div>)}</section>
+   <section className="panel"><h3>ผลตรวจรูปสินค้า</h3>{imageError?<p role="alert">{imageError}</p>:images.length?images.map(image=><div className="seller-image-review" key={image.id}>{image.previewUrl&&<a href={image.previewUrl} target="_blank" rel="noreferrer"><img src={image.previewUrl} width={96} height={96} alt={`รูป${image.isPrimary?'หลัก':''} ${selectedProduct.name}`}/></a>}<div><strong>{image.isPrimary?'รูปหลัก':'รูปเพิ่มเติม'}</strong><p>{image.processingStatus} · {image.scanStatus} · {image.moderationStatus}</p>{image.moderationStatus==='PENDING'&&image.processingStatus==='READY'&&image.scanStatus==='CLEAN'&&<div className="product-row-actions"><button className="secondary" disabled={blocked} onClick={()=>ask(selectedProduct,'image-approve',undefined,image)}>อนุมัติรูป</button><button className="secondary" disabled={blocked} onClick={()=>ask(selectedProduct,'image-reject',undefined,image)}>ปฏิเสธรูป</button></div>}</div></div>):<p>ไม่มีรูปที่พร้อมตรวจ</p>}</section>
+   <ProductEditor key={`${selected.id}-${selected.version}-${selected.edit}`} productId={selected.id} embedded reviewer readOnly={!selected.edit} onSaved={()=>{void refresh().catch(()=>{})}}/>
+   <section className="panel"><h3>ประวัติการตรวจสอบ</h3>{selectedProduct.reviewHistory.length?<ol>{selectedProduct.reviewHistory.map(h=><li key={h.id}>{reviewLabels[h.toStatus]??h.toStatus} · {date(h.createdAt)}{h.note&&<p>{h.note}</p>}</li>)}</ol>:<p>ยังไม่มีเหตุการณ์ตรวจสอบ</p>}</section>
+  </section>}
+  <dialog ref={dialog} className="seller-review-dialog" onCancel={event=>{if(busy)event.preventDefault();else setPending(null)}} aria-labelledby="seller-action-title">
+   {pending&&<form onSubmit={mutate}><h2 id="seller-action-title">{actionLabels[pending.action]}</h2><p>{pending.product.name}{pending.sku?` · ${pending.sku.skuCode}`:''}</p>{pending.action==='archive'&&<p>สินค้าจะถูกนำออกจากรายการขาย โดยเก็บคำสั่งซื้อและ Audit เดิมไว้</p>}{pending.action==='approve'&&<p>ระบบจะตรวจราคา PV หมวดหมู่ จังหวัด รูปและสต๊อกก่อนอนุมัติ จากนั้นจึงเปิดขายได้</p>}{pending.action==='pv-review'&&<label>PV ตามนโยบายที่อนุมัติ<input name="pv" inputMode="decimal" pattern="[0-9]{1,12}(\.[0-9]{1,2})?" defaultValue={pending.sku?.requestedPv??''} required disabled={busy}/></label>}<label>เหตุผล / หมายเหตุ<textarea name="reason" required minLength={3} maxLength={500} disabled={busy}/></label>{feedback?.error&&<p role="alert">{feedback.text}</p>}<div className="dialog-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>setPending(null)}>ยกเลิก</button><button className="button" disabled={busy||refreshRequired}>{busy?'กำลังบันทึก…':`ยืนยัน${actionLabels[pending.action]}`}</button></div></form>}
+  </dialog>
+ </section>;
+}

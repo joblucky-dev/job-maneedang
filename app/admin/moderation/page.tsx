@@ -1,0 +1,3 @@
+import Link from 'next/link';
+import {ModerationPreview} from './moderation-preview';
+export default function Page(){return <div className="dashboard"><aside className="side"><div className="brand"><span className="logo-slot">LOGO</span>MDG Admin</div><Link href="/admin">Dashboard</Link><Link href="/admin/moderation">Moderation</Link></aside><main className="content"><div className="toolbar"><div><span className="eyebrow">PREVIEW ENVIRONMENT</span><h1>Moderation Queue</h1></div></div><div className="notice">DEMO / PREVIEW · การดำเนินการจริงต้องผ่าน Admin RBAC และ Audit Log</div><ModerationPreview/></main></div>}

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {filterSellerProducts,type SellerProduct} from './seller-products-api';
+import {productReviewStatusView} from '../../merchant/products/product-review-status';
+const row=(id:string,status:string,province:string,shop='shop-a')=>({id,name:'ชาเชียงใหม่',partner:{id:shop,businessName:'ร้านชา'},categoryId:'tea',originProvince:province,approvalStatus:status,publicationStatus:'UNPUBLISHED',skus:[{skuCode:`TEA-${id}`}]} as SellerProduct);
+const products=[row('a','SUBMITTED','เชียงใหม่'),row('b','UNDER_REVIEW','พัทลุง','shop-b'),row('c','REJECTED','เชียงใหม่')];
+const filters={query:'',shop:'',province:'',category:'',status:''};
+assert.deepEqual(filterSellerProducts(products,{...filters,status:'PENDING_REVIEW'}).map(p=>p.id),['a','b']);
+assert.deepEqual(filterSellerProducts(products,{...filters,status:'PENDING_REVIEW',province:'เชียงใหม่',category:'tea',shop:'shop-a',query:'tea-A'}).map(p=>p.id),['a']);
+assert.equal(filterSellerProducts(products,{...filters,province:'พัทลุง',shop:'shop-a'}).length,0);
+assert.equal(productReviewStatusView('SUBMITTED','th').label,'อยู่ระหว่างการตรวจสอบ');
+assert.equal(productReviewStatusView('UNDER_REVIEW','th').canEdit,false);
+assert.equal(productReviewStatusView('REVISION_REQUIRED','th').title,'อยู่ระหว่างการแก้ไข');
+assert.equal(productReviewStatusView('REJECTED','th').label,'ไม่ผ่านการอนุมัติ');
+assert.equal(productReviewStatusView('REJECTED','th').canEdit,false);
+assert.equal(productReviewStatusView('UNKNOWN','th').canEdit,false);
+console.log('PASS combined Seller filters and authoritative review state presentation');

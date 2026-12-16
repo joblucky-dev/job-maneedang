@@ -1,0 +1,19 @@
+'use client';
+import {useEffect,useRef,useState,type FormEvent} from 'react';
+type Intent={skuId:string;requestId:string;quantityDelta:number;reason:string};
+export function CompanyStockForm({productId,skuId,balances,disabled,onSaved,onBusyChange}:{productId:string;skuId:string;balances:{onHand:number;reserved:number;available:number}[];disabled:boolean;onSaved:()=>Promise<void>;onBusyChange:(busy:boolean)=>void}){
+ const key=`mdg-stock-pending:${productId}:${skuId}`;
+ const [delta,setDelta]=useState(''),[reason,setReason]=useState(''),[busy,setBusy]=useState(false),[pending,setPending]=useState<Intent|null>(null),[message,setMessage]=useState(''),[error,setError]=useState(false);
+ const lock=useRef(false);
+ useEffect(()=>{try{const raw=sessionStorage.getItem(key);if(raw){const value=JSON.parse(raw) as Intent;if(value.skuId===skuId){setPending(value);setDelta(String(value.quantityDelta));setReason(value.reason);setMessage('มีคำขอที่ยังไม่ยืนยันผล กดตรวจสอบและลองอีกครั้งโดยไม่เพิ่มซ้ำ')}}}catch{setError(true);setMessage('ไม่สามารถอ่านคำขอค้างได้ กรุณาติดต่อผู้ดูแลก่อนปรับสต๊อกซ้ำ')}},[key,skuId]);
+ async function save(event:FormEvent){event.preventDefault();if(lock.current||disabled)return;const quantityDelta=Number(delta);if(!Number.isSafeInteger(quantityDelta)||!quantityDelta||Math.abs(quantityDelta)>2147483647||reason.trim().length<3){setError(true);setMessage('กรุณาระบุจำนวนเต็มที่ไม่ใช่ศูนย์ และเหตุผลอย่างน้อย 3 ตัวอักษร');return}
+ lock.current=true;setBusy(true);onBusyChange(true);setError(false);setMessage('กำลังบันทึกสต๊อก...');let confirmed=false;
+ try{const intent=pending??{skuId,requestId:crypto.randomUUID(),quantityDelta,reason:reason.trim()};sessionStorage.setItem(key,JSON.stringify(intent));setPending(intent);
+ const response=await fetch(`/api/v1/admin/company-products/${productId}/inventory`,{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify(intent)});
+ const result=await response.json();if(!response.ok){if(response.status>=400&&response.status<500){sessionStorage.removeItem(key);setPending(null)}throw new Error(response.status===403?'ไม่มีสิทธิ์ปรับสต๊อกของบริษัทนี้':response.status===401?'กรุณาเข้าสู่ระบบ':Array.isArray(result.message)?result.message.join(' · '):result.message??'บันทึกสต๊อกไม่สำเร็จ')}
+ confirmed=true;sessionStorage.removeItem(key);setPending(null);setDelta('');setReason('');setMessage('บันทึกสต๊อกเรียบร้อยแล้ว');await onSaved();
+ }catch(e){setError(true);setMessage(confirmed?'บันทึกสต๊อกเรียบร้อยแล้ว แต่โหลดยอดล่าสุดไม่สำเร็จ กรุณาโหลดหน้าใหม่':e instanceof Error?e.message:'บันทึกสต๊อกไม่สำเร็จ กรุณาตรวจสอบและลองอีกครั้ง')}
+ finally{lock.current=false;setBusy(false);onBusyChange(false)}}
+ const totals=balances.reduce((a,b)=>({onHand:a.onHand+b.onHand,reserved:a.reserved+b.reserved,available:a.available+b.available}),{onHand:0,reserved:0,available:0});
+ return <form onSubmit={save} className="company-stock-form"><h4>ปรับสต๊อกบริษัท</h4><p>คงเหลือ {totals.onHand} · จอง {totals.reserved} · พร้อมขาย {totals.available}</p><p>บันทึกในสต๊อกภายในบริษัท ไม่ต้องเลือกคลัง</p><fieldset disabled={disabled||busy} style={{border:0,padding:0,minWidth:0}}><div className="form-grid"><label>จำนวนที่เพิ่ม/ลด<input type="number" step="1" min="-2147483647" max="2147483647" required value={delta} readOnly={!!pending} onChange={e=>setDelta(e.target.value)}/><small>จำนวนบวกเพื่อรับเข้า จำนวนลบเพื่อลดสต๊อก</small></label><label>เหตุผล<input minLength={3} maxLength={300} required value={reason} readOnly={!!pending} onChange={e=>setReason(e.target.value)}/></label></div><button type="submit" className="button" aria-busy={busy}>{busy?'กำลังบันทึกสต๊อก...':pending?'ตรวจสอบและลองอีกครั้ง':'บันทึกสต๊อก'}</button></fieldset>{message&&<p role={error?'alert':'status'} aria-live="polite">{message}</p>}</form>;
+}
