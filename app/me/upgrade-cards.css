@@ -1,0 +1,54 @@
+/* Scoped to the approved upgrade cards. Existing rank colors and links remain. */
+.member-upgrade .member-upgrade-grid .upgrade-rank-card li {
+  min-height: 25px;
+  padding-block: 2px;
+  gap: 8px;
+  font-size: .75rem;
+}
+.member-upgrade .member-upgrade-grid .upgrade-benefit-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.member-upgrade .member-upgrade-grid .upgrade-benefit-label::before { content: none; }
+.upgrade-benefit-label > span { min-width: 0; overflow-wrap: anywhere; }
+.upgrade-benefit-icon { width: 28px; height: 28px; flex: 0 0 28px; }
+.upgrade-benefit-group { color: #078dde; fill: #d5f1ff; }
+.member-upgrade .member-upgrade-grid .upgrade-rank-card li strong {
+  font-size: .8rem;
+  text-align: end;
+  max-width: 48%;
+  overflow-wrap: anywhere;
+}
+.member-upgrade .member-upgrade-grid .upgrade-personal-benefit {
+  border: 0;
+  border-radius: 10px;
+  padding-inline: 6px;
+  background: color-mix(in srgb, var(--rank) 11%, transparent);
+  font-weight: 700;
+}
+.member-upgrade .member-upgrade-grid .upgrade-rank-card:focus-visible { outline: 3px solid var(--rank); outline-offset: 4px; }
+/* Keep MC/MD and ST/SST paired at every viewport width. */
+.member-upgrade .member-upgrade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+  .member-upgrade .member-upgrade-grid { gap: 8px; }
+  .member-upgrade .member-upgrade-grid > .upgrade-rank-card { padding: 7px; }
+  .member-upgrade .member-upgrade-grid .upgrade-rank-heading { gap: 4px; flex-wrap: wrap; }
+  .member-upgrade .member-upgrade-grid .upgrade-rank-emblem { flex-basis: 40px; font-size: .85rem; }
+  .member-upgrade .member-upgrade-grid .upgrade-rank-heading > div { flex: 1 1 50%; min-width: 0; overflow-wrap: anywhere; }
+  .member-upgrade .member-upgrade-grid .upgrade-rank-heading b { font-size: .8rem; }
+  .member-upgrade .member-upgrade-grid .upgrade-rank-heading small { font-size: .58rem; overflow-wrap: anywhere; }
+  .member-upgrade .member-upgrade-grid .upgrade-rank-accent svg { width: 18px; height: 18px; }
+  .member-upgrade .member-upgrade-grid .upgrade-rank-card li { gap: 2px; font-size: .56rem; line-height: 1.35; }
+  .member-upgrade .member-upgrade-grid .upgrade-benefit-label { gap: 3px; }
+  .member-upgrade .member-upgrade-grid .upgrade-benefit-icon { width: 16px; height: 16px; flex-basis: 16px; }
+  .member-upgrade .member-upgrade-grid .upgrade-rank-card li strong { font-size: .61rem; max-width: 55%; }
+  .member-upgrade .member-upgrade-grid .upgrade-personal-benefit { padding-inline: 3px; }
+  .member-upgrade .member-upgrade-grid .upgrade-rank-cta { padding-inline: 3px; gap: 3px; font-size: .65rem; min-height: 42px; overflow-wrap: anywhere; }
+}
+
+@media (min-width: 375px) and (max-width: 600px) {
+  .member-upgrade .member-upgrade-grid .upgrade-rank-card li:last-child { flex-wrap: wrap; }
+  .member-upgrade .member-upgrade-grid .upgrade-rank-card li:last-child strong { max-width: 100%; margin-inline-start: auto; }
+}

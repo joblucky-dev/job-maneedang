@@ -1,0 +1,36 @@
+'use client';
+import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
+import {useLocalePreference} from '../../_i18n/locale-preference';
+import {settingsText,type SettingsKey} from '../../_i18n/settings-i18n';
+import {Icon} from '../../_social/icons';
+
+type BankAccount={id:string;bankCode:string;accountNumberMasked:string;accountHolderName:string;status:string;isPrimary:boolean;rejectionReason:string|null};
+type Bank={bankCode:string;nameTh:string;nameEn:string;active:boolean};
+type BankMaster={source:{authority:string;dataset:string;versionDate:string};items:Bank[]};
+type State='loading'|'ready'|'auth'|'error';
+type Draft={bankCode:string;accountNumber:string;accountHolderName:string;currentPassword:string;isPrimary:boolean};
+const emptyDraft:Draft={bankCode:'',accountNumber:'',accountHolderName:'',currentPassword:'',isPrimary:false};
+
+async function safeJson<T>(response:Response){if(!response.ok){let message='Request failed';try{const value=await response.json() as {message?:string|string[]};message=Array.isArray(value.message)?value.message.join(' · '):value.message??message}catch{}throw new Error(message)}return response.json() as Promise<T>}
+
+export function BankAccounts(){
+ const {locale}=useLocalePreference();const t=(key:SettingsKey)=>settingsText(locale,key);
+ const [items,setItems]=useState<BankAccount[]>([]);const [banks,setBanks]=useState<Bank[]>([]);const [source,setSource]=useState<BankMaster['source']|null>(null);const [state,setState]=useState<State>('loading');const [busy,setBusy]=useState<string|null>(null);const [message,setMessage]=useState('');const [formOpen,setFormOpen]=useState(false);const [draft,setDraft]=useState<Draft>(emptyDraft);
+ const bankByCode=useMemo(()=>new Map(banks.map(bank=>[bank.bankCode,bank])),[banks]);
+ const load=useCallback(async()=>{setState('loading');try{const [accountsResponse,masterResponse]=await Promise.all([fetch('/api/v1/account/banks',{credentials:'include',cache:'no-store'}),fetch('/api/v1/account/bank-master',{credentials:'include',cache:'force-cache'})]);if(accountsResponse.status===401||accountsResponse.status===403||masterResponse.status===401||masterResponse.status===403){setState('auth');return}const [accounts,master]=await Promise.all([safeJson<BankAccount[]>(accountsResponse),safeJson<BankMaster>(masterResponse)]);setItems(accounts);setBanks(master.items.filter(bank=>bank.active));setSource(master.source);setState('ready')}catch{setState('error')}},[]);
+ useEffect(()=>{void load()},[load]);
+ const primary=async(id:string)=>{setBusy(id);setMessage('');try{await safeJson(await fetch(`/api/v1/account/banks/${encodeURIComponent(id)}/primary`,{method:'PATCH',credentials:'include'}));await load();setMessage(t('bank.primarySaved'))}catch(error){setMessage(error instanceof Error?error.message:t('bank.loadError'))}finally{setBusy(null)}};
+ const openAdd=()=>{setDraft({...emptyDraft,isPrimary:items.length===0});setMessage('');setFormOpen(true)};
+ const close=()=>{if(busy)return;setFormOpen(false);setDraft(emptyDraft)};
+ const save=async(event:FormEvent)=>{event.preventDefault();setBusy('create');setMessage('');try{await safeJson<BankAccount>(await fetch('/api/v1/account/banks',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify(draft)}));setFormOpen(false);setDraft(emptyDraft);await load();setMessage(t('bank.saved'))}catch(error){setMessage(error instanceof Error?error.message:t('bank.saveError'))}finally{setBusy(null)}};
+ const update=<K extends keyof Draft>(key:K,value:Draft[K])=>setDraft(current=>({...current,[key]:value}));
+ const status=(value:string)=>value==='VERIFIED'?t('bank.verified'):value==='REJECTED'?t('bank.rejected'):value==='MANUAL_REVIEW'?t('bank.manual'):t('bank.pending');
+ return <>
+  {state==='loading'&&<section className="settings-state" aria-busy="true"><p>{t('bank.loading')}</p></section>}
+  {state==='auth'&&<section className="settings-state" role="alert"><Icon name="shield"/><h2>{t('bank.authRequired')}</h2></section>}
+  {state==='error'&&<section className="settings-state" role="alert"><h2>{t('bank.loadError')}</h2><button type="button" onClick={()=>void load()}>{t('settings.retry')}</button></section>}
+  {state==='ready'&&!formOpen&&<><button className="settings-primary-action" type="button" onClick={openAdd}><Icon name="plus"/>{t('bank.add')}</button>{items.length===0?<section className="settings-empty"><Icon name="bank"/><h2>{t('bank.empty')}</h2><p>{t('bank.emptyHint')}</p></section>:<section className="member-bank-list" aria-label={t('bank.title')}>{items.map(item=>{const bank=bankByCode.get(item.bankCode);return <article className="member-bank-card" key={item.id}><div className="member-bank-icon"><Icon name="bank"/></div><div><header><h2>{bank?(locale==='th'?bank.nameTh:bank.nameEn):item.bankCode}</h2>{item.isPrimary&&<span>{t('bank.primary')}</span>}</header><b>{item.accountHolderName}</b><p aria-label={t('bank.masked')}>{item.accountNumberMasked}</p><small className={`member-bank-status is-${item.status.toLowerCase()}`}>{status(item.status)}</small>{item.status==='REJECTED'&&item.rejectionReason&&<small>{item.rejectionReason}</small>}</div>{!item.isPrimary&&<button type="button" disabled={Boolean(busy)} onClick={()=>void primary(item.id)}>{t('bank.setPrimary')}</button>}</article>})}</section>}<section className="settings-privacy-note"><Icon name="shield"/><div><p>{t('bank.rule')}</p><p>{t('bank.provider')}</p><p>{t('bank.withdrawal')}</p>{source&&<p>{t('bank.source')}: {source.authority} · {source.versionDate}</p>}</div></section></>}
+  {state==='ready'&&formOpen&&<form className="settings-card member-bank-form" onSubmit={save}><h2>{t('bank.addTitle')}</h2><label>{t('bank.bank')} *<select required value={draft.bankCode} onChange={event=>update('bankCode',event.target.value)}><option value="">{t('bank.choose')}</option>{banks.map(bank=><option key={bank.bankCode} value={bank.bankCode}>{locale==='th'?bank.nameTh:bank.nameEn}</option>)}</select></label><label>{t('bank.number')} *<input required inputMode="numeric" autoComplete="off" pattern="[0-9]{6,20}" value={draft.accountNumber} onChange={event=>update('accountNumber',event.target.value.replace(/\D/g,''))}/></label><label>{t('bank.holder')} *<input required minLength={2} maxLength={160} autoComplete="name" value={draft.accountHolderName} onChange={event=>update('accountHolderName',event.target.value)}/></label><label>{t('bank.password')} *<input required minLength={6} maxLength={128} type="password" autoComplete="current-password" value={draft.currentPassword} onChange={event=>update('currentPassword',event.target.value)}/><small>{t('bank.passwordHint')}</small></label><label className="settings-check"><input type="checkbox" checked={draft.isPrimary} onChange={event=>update('isPrimary',event.target.checked)}/><span>{t('bank.primary')}</span></label><div className="settings-form-actions"><button type="button" className="secondary" disabled={Boolean(busy)} onClick={close}>{t('address.cancel')}</button><button type="submit" disabled={Boolean(busy)}>{busy?t('bank.saving'):t('bank.save')}</button></div></form>}
+  {message&&<p className="settings-feedback" role="status">{message}</p>}
+ </>;
+}

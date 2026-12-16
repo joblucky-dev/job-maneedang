@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+
+const root=process.cwd();
+const dashboard=readFileSync(resolve(root,'src/app/me/member-dashboard.tsx'),'utf8');
+const login=readFileSync(resolve(root,'src/app/login/page.tsx'),'utf8');
+const shared=readFileSync(resolve(root,'src/app/_auth/member-login-form.tsx'),'utf8');
+const password=readFileSync(resolve(root,'src/app/_auth/password-field.tsx'),'utf8');
+const css=readFileSync(resolve(root,'src/app/login-flow.css'),'utf8');
+const layout=readFileSync(resolve(root,'src/app/layout.tsx'),'utf8');
+const registration=readFileSync(resolve(root,'src/app/register/page.tsx'),'utf8');
+const legacyRegistration=readFileSync(resolve(root,'src/app/register/legacy/legacy-application.tsx'),'utf8');
+const navigation=readFileSync(resolve(root,'src/app/_social/navigation-policy.ts'),'utf8');
+const ctaArrow=readFileSync(resolve(root,'src/app/_social/cta-arrow.tsx'),'utf8');
+const registrationCss=readFileSync(resolve(root,'src/app/legacy-registration.css'),'utf8');
+
+assert.match(dashboard,/<MemberLoginForm surface="me" returnTo="\/me"\/>/);
+assert.doesNotMatch(dashboard,/\/login\?returnTo=%2Fme/);
+assert.doesNotMatch(dashboard,/member-auth-title/);
+assert.match(login,/<MemberLoginForm\/>/);
+assert.match(shared,/fetch\('\/api\/auth\/login'/);
+assert.match(shared,/memberCode:\s*String\(form\.get\('memberCode'\)/);
+assert.match(shared,/safeReturnTo\(returnTo \?\? queryReturnTo\)/);
+assert.match(shared,/window\.location\.replace\(destination\)/);
+assert.match(shared,/router\.replace\(destination\)/);
+assert.match(shared,/href="\/forgot-password"/);
+assert.match(shared,/href="\/register"/);
+assert.match(shared,/กรอกรหัสสมาชิก/);
+assert.doesNotMatch(shared,/รหัสสมาชิก หรืออีเมล|Member Code or Email|name="phone"|name="email"|type="email"|type="tel"/);
+assert.match(password,/aria-pressed=\{visible\}/);
+assert.match(password,/placeholder=\{placeholder\}/);
+assert.match(layout,/import '\.\/login-flow\.css'/);
+for(const marker of ['.member-auth-direct','.member-direct-welcome','.member-direct-login-card','.member-direct-login-submit','.member-direct-register','min-height:50px','env(safe-area-inset-bottom)'])assert.ok(css.includes(marker),`missing guest /me mobile contract: ${marker}`);
+assert.match(css,/\.member-direct-welcome p\{[^}]*text-wrap:balance/);
+assert.doesNotMatch(shared,/>→<|>›</);
+for(const source of [shared,registration,legacyRegistration])assert.match(source,/<CtaArrow\/>/);
+assert.match(ctaArrow,/Icon name="back"/);
+assert.match(css,/\.system-cta-arrow\{[^}]*transform:rotate\(180deg\)/);
+assert.match(registration,/<BackButton title="สมัครสมาชิก" className="registration-choice-back"\/>/);
+assert.match(navigation,/\[\/\^\\\/register\$\/,'\/me'\]/);
+assert.match(registrationCss,/\.registration-choice-back\{[^}]*margin-inline-start:-8px/);
+assert.match(registrationCss,/\.registration-choice-card>\.system-cta-arrow\{[^}]*color:#d7192d/);
+assert.match(css,/@media\(max-width:340px\)/);
+assert.match(css,/@media\(max-width:420px\)/);
+
+console.log('Guest /me direct Member Code login contracts passed');

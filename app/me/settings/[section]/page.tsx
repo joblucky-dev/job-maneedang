@@ -1,0 +1,1 @@
+import {SettingsDetail} from '../settings-preview';export function generateStaticParams(){return ['profile','identity','addresses','bank','security','notifications','language','privacy','help'].map(section=>({section}))}export default async function Page({params}:{params:Promise<{section:string}>}){return <SettingsDetail section={(await params).section}/>}

@@ -1,0 +1,1 @@
+import {FriendsPreview} from '../_social/social-preview';import {SocialRouteHeader} from '../_social/social-route-header';export default function Page(){return <div className="phase6f-nested"><SocialRouteHeader kind="friends"/><FriendsPreview/></div>}
