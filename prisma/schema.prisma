@@ -1,0 +1,2944 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DISABLED
+}
+
+enum RoleCode {
+  COMPANY_ADMIN
+  CUSTOMER
+  MEMBER
+  MERCHANT_OWNER
+  MERCHANT_MANAGER
+  MERCHANT_STAFF
+  ADMIN
+  PRODUCT_ADMIN
+  PARTNER_ADMIN
+  STRUCTURE_ADMIN
+  COMMISSION_ADMIN
+  SUPER_ADMIN
+}
+
+enum PartnerType {
+  PRODUCT
+  SERVICE
+  HYBRID
+}
+
+enum PartnerStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BranchStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum BinarySide {
+  LEFT
+  RIGHT
+}
+
+enum CatalogStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum BrandApprovalStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  REVISION_REQUIRED
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum ProductApprovalStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  REVISION_REQUIRED
+  APPROVED
+  REJECTED
+}
+
+enum ProductPublicationStatus {
+  UNPUBLISHED
+  PUBLISHED
+  SUSPENDED
+}
+
+enum ComplianceFieldType {
+  TEXT
+  NUMBER
+  DATE
+  FILE
+  URL
+}
+
+enum ComplianceDocumentStatus {
+  PENDING
+  VALID
+  INVALID
+  EXPIRED
+  REJECTED
+}
+
+enum ProductMediaType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+}
+
+enum ProductMediaStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum WarehouseStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum InventoryTransactionType {
+  OPENING
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  RESERVE
+  RELEASE
+  SALE
+  RETURN
+  TRANSFER_IN
+  TRANSFER_OUT
+}
+
+enum MemberCommerceTier {
+  MB
+  MC
+  MD
+  ST
+  SST
+}
+
+enum PolicyStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum PvRoundingMode {
+  FLOOR
+}
+
+enum ActiveDayEventType {
+  INITIAL_MC
+  INITIAL_MD
+  PRODUCT_PURCHASE
+  PARTNER_REWARD
+  ADMIN_ADJUSTMENT
+  REVERSAL
+  RETAIL_SHARE_SALE
+}
+
+enum QualificationEventStatus {
+  ACCUMULATING
+  PENDING_PROMOTION
+  PROMOTED
+}
+
+enum CartStatus {
+  ACTIVE
+  CHECKED_OUT
+  MERGED
+  EXPIRED
+}
+
+enum CartType {
+  GENERAL
+  POSITION_UPGRADE
+  LEGACY_ACTIVATION
+}
+
+enum LegacyMemberRecordStatus {
+  ACTIVE
+  SUSPENDED
+  CLAIMED
+}
+
+enum LegacyMemberApplicationStatus {
+  PENDING_ACTIVATION
+  CHECKOUT_CREATED
+  ACTIVATED
+  CANCELLED
+}
+
+enum ReferralTokenStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum RetailShareEventStatus {
+  PENDING
+  ELIGIBLE
+  REVERSED
+  CANCELLED
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING_PAYMENT
+  PAID
+  SETTLED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum DeliveryMethod {
+  LEGACY_UNSPECIFIED
+  OFFICE_PICKUP
+  DELIVERY
+}
+
+enum PaymentMethod {
+  QR_PAYMENT_GATEWAY
+  BANK_TRANSFER
+  COD
+  PURCHASE_WALLET
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFYING
+  PAID
+  SETTLED
+  FAILED
+  CANCELLED
+  REFUNDED
+  PENDING_COLLECTION
+  COLLECTED
+}
+
+enum FulfillmentStatus {
+  UNFULFILLED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  DELIVERY_FAILED
+  RETURNED
+  COD_REFUSED
+}
+
+enum WalletType {
+  PURCHASE
+  COMMISSION
+}
+
+enum WalletLedgerType {
+  DEPOSIT_CREDIT
+  PURCHASE_DEBIT
+  REFUND_CREDIT
+  COMMISSION_PENDING
+  COMMISSION_AVAILABLE
+  COMMISSION_HOLD
+  WITHDRAWAL_RESERVED
+  WITHDRAWAL_PAID
+  ADMIN_ADJUSTMENT
+  REVERSAL
+}
+
+enum WalletEntryStatus {
+  PENDING
+  AVAILABLE
+  ON_HOLD
+  RESERVED
+  PAID
+  REVERSED
+}
+
+enum UpgradePackageStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum RankChangeSource {
+  ADMIN_ASSIGNMENT
+  QUALIFICATION
+  UPGRADE_PACKAGE_PURCHASE
+  LEGACY_ACTIVATION
+  REVERSAL
+}
+
+enum SoldCountTimeframe {
+  LIFETIME
+  DAYS_30
+  DAYS_7
+}
+
+enum MarketingBadge {
+  BEST_SELLER
+  TRENDING
+  MDG_PICK
+  RECOMMENDED
+}
+
+enum FeedBoost {
+  FEATURED
+  HIGH
+  NORMAL
+}
+
+enum SocialProfileStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum SocialPostVisibility {
+  PUBLIC
+  FRIENDS
+}
+
+enum SocialContentStatus {
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum SocialMessageType {
+  TEXT
+  PRODUCT
+}
+
+enum ConversationType {
+  FRIEND_DIRECT
+  PRODUCT_SELLER
+  PARTNER_SHOP_SUPPORT
+}
+
+enum ConversationParticipantRole {
+  MEMBER_CUSTOMER
+  FRIEND_MEMBER
+  STORE_OWNER
+  STORE_AGENT
+  PARTNER_SHOP_OWNER
+  PARTNER_SHOP_AGENT
+}
+
+enum PartnerShopApplicationStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum ProductSellerApplicationStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum PartnerShopPlacement {
+  NORMAL
+  RECOMMENDED
+  FEATURED
+}
+
+enum PartnerShopPackageBillingPeriod {
+  MONTHLY
+  YEARLY
+}
+
+enum PartnerShopPackageOrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PAYMENT_FAILED
+  CANCELLED
+}
+
+enum MosInstallationStatus {
+  PAID
+  WAITING_FOR_IT
+  CONTACTED
+  INSTALLATION_SCHEDULED
+  INSTALLING
+  TRAINING
+  ACTIVE
+}
+
+enum MediaProcessingStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum MediaScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  ERROR
+  NOT_CONFIGURED
+}
+
+enum MediaModerationStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+  REJECTED
+}
+
+enum PartnerShopMediaRole {
+  COVER
+  GALLERY
+}
+
+enum SocialNotificationType {
+  FRIEND_REQUEST
+  FRIEND_ACCEPTED
+  POST_LIKED
+  POST_COMMENTED
+  NEW_MESSAGE
+}
+
+enum SocialReportEntityType {
+  USER
+  POST
+  COMMENT
+  MESSAGE
+}
+
+enum SocialReportStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+  ACTIONED
+}
+
+enum IdentityVerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+  MANUAL_REVIEW
+}
+
+enum BankVerificationStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+  MANUAL_REVIEW
+  DISABLED
+}
+
+enum NotificationPreferenceCategory {
+  ORDERS
+  PAYMENTS
+  COMMISSION
+  RANK
+  FRIENDS
+  CHAT
+  SOCIAL_ACTIVITY
+  PROMOTIONS
+  SECURITY_ALERTS
+}
+
+enum ConsentType {
+  SERVICE_TERMS
+  PRIVACY_NOTICE
+  MARKETING
+}
+
+enum AccountClosureStatus {
+  REQUESTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model User {
+  memberImportCreated LegacyMemberImportBatch[] @relation("MemberImportCreator")
+  memberImportApproved LegacyMemberImportBatch[] @relation("MemberImportApprover")
+  legacyActivatedRecord LegacyMemberRecord? @relation("LegacyActivationUser")
+  memberAdminActions MemberAdminOperation[] @relation("MemberAdminActor")
+  id                          String                            @id @default(cuid())
+  email                       String?                           @unique
+  passwordHash                String
+  displayName                 String
+  phone                       String?                           @unique
+  status                      UserStatus                        @default(PENDING)
+  emailVerifiedAt             DateTime?
+  createdAt                   DateTime                          @default(now())
+  updatedAt                   DateTime                          @updatedAt
+  roles                       UserRole[]
+  sessions                    Session[]
+  resetTokens                 PasswordResetToken[]
+  member                      Member?
+  ownedPartners               Partner[]                         @relation("PartnerOwner")
+  staffMemberships            MerchantStaff[]
+  auditLogs                   AuditLog[]                        @relation("AuditActor")
+  sponsorHistoryChanges       SponsorHistory[]                  @relation("SponsorChangedBy")
+  binaryHistoryChanges        BinaryPlacementHistory[]          @relation("BinaryChangedBy")
+  productsCreated             Product[]                         @relation("ProductCreatedBy")
+  productsUpdated             Product[]                         @relation("ProductUpdatedBy")
+  complianceDocumentsCreated  ProductComplianceDocument[]       @relation("ComplianceCreatedBy")
+  complianceDocumentsReviewed ProductComplianceDocument[]       @relation("ComplianceReviewedBy")
+  productReviews              ProductReviewHistory[]
+  productPublicationChanges   ProductPublicationHistory[]
+  inventoryEntries            InventoryLedger[]
+  pricingPoliciesCreated      PricingPolicyVersion[]            @relation("PricingPolicyCreatedBy")
+  pricingPoliciesApproved     PricingPolicyVersion[]            @relation("PricingPolicyApprovedBy")
+  pvPoliciesCreated           PvPolicyVersion[]                 @relation("PvPolicyCreatedBy")
+  pvPoliciesApproved          PvPolicyVersion[]                 @relation("PvPolicyApprovedBy")
+  skuPricingApproved          SkuPricingRule[]                  @relation("SkuPricingApprovedBy")
+  skuPvApproved               SkuPvRule[]                       @relation("SkuPvApprovedBy")
+  activePoliciesCreated       ActiveDayPolicyVersion[]          @relation("ActivePolicyCreatedBy")
+  activeDayEntries            ActiveDayLedger[]                 @relation("ActiveDayActor")
+  commerceTierAssignments     Member[]                          @relation("CommerceTierAssignedBy")
+  pricingChangeRequests       SkuPricingChangeRequest[]
+  retailEventsProcessed       RetailShareBenefitEvent[]         @relation("RetailEventProcessor")
+  marketplaceConfigsUpdated   MarketplaceDisplayConfig[]        @relation("MarketplaceConfigUpdatedBy")
+  buyerOrders                 Order[]                           @relation("OrderBuyerUser")
+  paymentsVerified            Payment[]                         @relation("PaymentVerifiedBy")
+  transfersVerified           BankTransferSubmission[]          @relation("TransferVerifiedBy")
+  walletEntriesActed          WalletLedger[]                    @relation("WalletLedgerActor")
+  upgradePackagesCreated      UpgradePackage[]                  @relation("UpgradePackageCreatedBy")
+  rankChangesActed            MemberRankHistory[]               @relation("RankHistoryActor")
+  settlementsProcessed        SettlementEvent[]                 @relation("SettlementProcessor")
+  socialReportsReviewed       SocialReport[]                    @relation("SocialReportReviewer")
+  identityReviews             MemberIdentity[]                  @relation("IdentityReviewer")
+  identityVerifications       IdentityVerification[]            @relation("IdentityVerificationReviewer")
+  bankReviews                 MemberBankAccount[]               @relation("BankReviewer")
+  closureReviews              AccountClosureRequest[]           @relation("ClosureReviewer")
+  conversationMemberships     ConversationParticipant[]
+  socialMessagesAuthored      SocialMessage[]                   @relation("SocialMessageSenderUser")
+  partnerShopOwnerships       PartnerShopOwnership[]
+  sellerApplications          ProductSellerApplication[]        @relation("SellerApplicant")
+  sellerReviews               ProductSellerApplication[]        @relation("SellerReviewer")
+  sellerApplicationActions    ProductSellerApplicationHistory[]
+  mediaAssetsUploaded         MediaAsset[]                      @relation("MediaUploadedBy")
+  mediaAssetsModerated        MediaAsset[]                      @relation("MediaModeratedBy")
+  legacyRecordsImported       LegacyMemberRecord[]              @relation("LegacyRecordImportedBy")
+  legacyEligibilityCreated    LegacyActivationSkuEligibility[]  @relation("LegacyEligibilityCreatedBy")
+  legacyEligibilityUpdated    LegacyActivationSkuEligibility[]  @relation("LegacyEligibilityUpdatedBy")
+
+  @@map("users")
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  code        RoleCode         @unique
+  name        String
+  isSystem    Boolean          @default(true)
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  description String
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId       String
+  roleId       String
+  assignedAt   DateTime @default(now())
+  assignedById String?
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role         Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model Session {
+  id            String    @id @default(cuid())
+  userId        String
+  tokenHash     String    @unique
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  ipHash        String?
+  userAgentHash String?
+  createdAt     DateTime  @default(now())
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("auth_sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model Partner {
+  administeredMembers Member[] @relation("MemberAdministrationCompany")
+  legacyImportBatches LegacyMemberImportBatch[] @relation("LegacyImportCompany")
+  importedMemberRecords LegacyMemberRecord[] @relation("LegacyRecordCompany")
+  memberAdministrativeOperations MemberAdminOperation[] @relation("MemberAdminCompany")
+  id                   String                        @id @default(cuid())
+  ownerId              String
+  businessName         String
+  publicSlug           String                        @unique @default(cuid())
+  publicStoreName      String?
+  publicDescription    String?
+  publicLogoStorageKey String?
+  type                 PartnerType
+  legalName            String?
+  taxId                String?
+  status               PartnerStatus                 @default(DRAFT)
+  approvalStatus       ApprovalStatus                @default(PENDING)
+  approvedAt           DateTime?
+  approvedById         String?
+  createdAt            DateTime                      @default(now())
+  updatedAt            DateTime                      @updatedAt
+  owner                User                          @relation("PartnerOwner", fields: [ownerId], references: [id])
+  branches             Branch[]
+  staff                MerchantStaff[]
+  ownedProductCategories ProductCategory[]
+  brands               Brand[]
+  products             Product[]
+  productSkus          ProductSku[]
+  warehouses           Warehouse[]
+  orderItems           OrderItem[]
+  sellerConversations  Conversation[]                @relation("ProductSellerConversation")
+  conversationContexts BusinessConversationContext[]
+  sellerApplication    ProductSellerApplication?
+  receivedSellerApplications ProductSellerApplication[] @relation("SellerReceivingCompany")
+  managedSellerGrants SellerCompanyGrant[] @relation("SellerManagingCompany")
+  sellerCompanyGrants SellerCompanyGrant[] @relation("ManagedSeller")
+
+  @@index([ownerId, status])
+  @@map("partners")
+}
+
+model Branch {
+  id          String          @id @default(cuid())
+  partnerId   String
+  name        String
+  addressLine String
+  district    String?
+  province    String?
+  postalCode  String?
+  latitude    Decimal?        @db.Decimal(10, 7)
+  longitude   Decimal?        @db.Decimal(10, 7)
+  phone       String?
+  status      BranchStatus    @default(ACTIVE)
+  partner     Partner         @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  staff       MerchantStaff[]
+  warehouses  Warehouse[]
+
+  @@index([partnerId, status])
+  @@map("partner_branches")
+}
+
+model MerchantStaff {
+  id        String   @id @default(cuid())
+  partnerId String
+  branchId  String?
+  userId    String
+  role      RoleCode
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  branch    Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([partnerId, userId])
+  @@index([branchId, isActive])
+  @@map("partner_staff")
+}
+
+model Member {
+  administrationCompany Partner? @relation("MemberAdministrationCompany", fields: [administrationCompanyId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "member_administration_company_fk")
+  legacyActivatedRecord LegacyMemberRecord? @relation("LegacyActivationMember")
+  administrativeOperations MemberAdminOperation[] @relation("MemberAdminMember")
+  administrationCompanyId String?
+  id                       String                         @id @default(cuid())
+  userId                   String                         @unique
+  memberCode               String                         @unique
+  joinedAt                 DateTime                       @default(now())
+  commerceTier             MemberCommerceTier             @default(MB)
+  tierAssignedAt           DateTime                       @default(now())
+  tierAssignedById         String?
+  profilePhotoMediaAssetId String?                          @unique @map("profile_photo_media_asset_id") @db.Uuid
+  user                     User                           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sponsorAsMember          SponsorHistory[]               @relation("SponsorMember")
+  sponsorAsSponsor         SponsorHistory[]               @relation("SponsorParent")
+  binaryAsMember           BinaryPlacementHistory[]       @relation("BinaryMember")
+  binaryAsUpline           BinaryPlacementHistory[]       @relation("BinaryUpline")
+  binaryPvEventsSourced       BinaryPvEvent[]           @relation("BinaryPvEventSourceMember")
+  binaryPvLegsBeneficiary     BinaryPvLegEntry[]        @relation("BinaryPvLegBeneficiary")
+  binaryPvLegsSourced         BinaryPvLegEntry[]        @relation("BinaryPvLegSource")
+  binaryPvBalance             BinaryPvBalance?          @relation("BinaryPvBalanceMember")
+  binarySettlementCycles      BinarySettlementCycle[]   @relation("BinarySettlementMember")
+  tierAssignedBy           User?                          @relation("CommerceTierAssignedBy", fields: [tierAssignedById], references: [id], onDelete: SetNull)
+  profilePhotoMediaAsset   MediaAsset?                    @relation("MemberProfilePhoto", fields: [profilePhotoMediaAssetId], references: [id], onDelete: SetNull)
+  activeStatus             MemberActiveStatus?
+  activeDayLedger          ActiveDayLedger[]
+  qualification            MemberQualificationBalance?
+  qualificationEvents      QualificationPvEvent[]
+  wishlistItems            MemberWishlistItem[]
+  carts                    Cart[]
+  referralTokens           MemberReferralToken[]
+  referredCarts            Cart[]                         @relation("CartReferralMember")
+  retailShareBenefits      RetailShareBenefitEvent[]
+  buyerOrders              Order[]                        @relation("OrderBuyerMember")
+  referredOrders           Order[]                        @relation("OrderReferralMember")
+  wallets                  MemberWallet[]
+  rankHistory              MemberRankHistory[]
+  socialProfile            SocialProfile?
+  friendRequestsSent       Friendship[]                   @relation("FriendRequester")
+  friendRequestsReceived   Friendship[]                   @relation("FriendAddressee")
+  socialBlocksMade         SocialBlock[]                  @relation("SocialBlocker")
+  socialBlocksReceived     SocialBlock[]                  @relation("SocialBlocked")
+  socialPosts              SocialPost[]
+  socialLikes              SocialPostLike[]
+  socialComments           SocialComment[]
+  conversationMemberships  ConversationParticipant[]
+  socialMessages           SocialMessage[]
+  notifications            SocialNotification[]           @relation("NotificationRecipient")
+  notificationsActed       SocialNotification[]           @relation("NotificationActor")
+  socialReports            SocialReport[]
+  identity                 MemberIdentity?
+  addresses                MemberAddress[]
+  bankAccounts             MemberBankAccount[]
+  notificationPreferences  MemberNotificationPreference[]
+  consents                 ConsentRecord[]
+  closureRequests          AccountClosureRequest[]
+  partnerShopApplications  PartnerShopApplication[]
+  partnerShopPackageOrders PartnerShopPackageOrder[]
+  partnerShopOwnerships    PartnerShopOwnership[]
+  sellerApplications       ProductSellerApplication[]
+  legacyApplication        LegacyMemberApplication?
+  legacyApplicationsSponsored LegacyMemberApplication[]        @relation("LegacyApplicationSponsor")
+
+  @@map("member_profiles")
+}
+
+model SponsorHistory {
+  id            String    @id @default(cuid())
+  memberId      String
+  sponsorId     String?
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  reason        String?
+  changedById   String?
+  createdAt     DateTime  @default(now())
+  member        Member    @relation("SponsorMember", fields: [memberId], references: [id], onDelete: Cascade)
+  sponsor       Member?   @relation("SponsorParent", fields: [sponsorId], references: [id], onDelete: Restrict)
+  changedBy     User?     @relation("SponsorChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([memberId, effectiveFrom])
+  @@index([sponsorId, effectiveFrom])
+  @@map("member_sponsor_history")
+}
+
+model BinaryPlacementHistory {
+  id            String      @id @default(cuid())
+  memberId      String
+  uplineId      String?
+  side          BinarySide?
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  reason        String?
+  changedById   String?
+  createdAt     DateTime    @default(now())
+  member        Member      @relation("BinaryMember", fields: [memberId], references: [id], onDelete: Cascade)
+  upline        Member?     @relation("BinaryUpline", fields: [uplineId], references: [id], onDelete: Restrict)
+  changedBy     User?       @relation("BinaryChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([memberId, effectiveFrom])
+  @@index([uplineId, side, effectiveFrom])
+  @@map("binary_placement_history")
+}
+
+
+model BinaryPvEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  sourceEventId  String
+  sourceType     String
+  sourceMemberId String
+  pv             Decimal  @db.Decimal(18, 2)
+  effectiveAt    DateTime
+  idempotencyKey String   @unique
+  reversalOfId   String?  @db.Uuid
+  createdAt      DateTime @default(now())
+
+  sourceMember Member         @relation("BinaryPvEventSourceMember", fields: [sourceMemberId], references: [id], onDelete: Restrict)
+  reversalOf   BinaryPvEvent?  @relation("BinaryPvEventReversal", fields: [reversalOfId], references: [id], onDelete: Restrict)
+  reversals    BinaryPvEvent[] @relation("BinaryPvEventReversal")
+  legEntries   BinaryPvLegEntry[]
+
+  @@index([sourceMemberId, effectiveAt])
+  @@index([sourceEventId, sourceType])
+  @@map("binary_pv_events")
+}
+
+model BinaryPvLegEntry {
+  id                  String     @id @default(uuid()) @db.Uuid
+  eventId             String     @db.Uuid
+  beneficiaryMemberId String
+  sourceMemberId      String
+  side                BinarySide
+  pv                  Decimal    @db.Decimal(18, 2)
+  depth               Int
+  createdAt           DateTime   @default(now())
+
+  event             BinaryPvEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  beneficiaryMember Member        @relation("BinaryPvLegBeneficiary", fields: [beneficiaryMemberId], references: [id], onDelete: Restrict)
+  sourceMember      Member        @relation("BinaryPvLegSource", fields: [sourceMemberId], references: [id], onDelete: Restrict)
+
+  @@unique([eventId, beneficiaryMemberId])
+  @@index([beneficiaryMemberId, side, createdAt])
+  @@index([sourceMemberId, createdAt])
+  @@map("binary_pv_leg_entries")
+}
+
+model BinaryPvBalance {
+  id                   String   @id @default(uuid()) @db.Uuid
+  memberId             String   @unique
+  leftLifetimePv       Decimal  @default(0) @db.Decimal(18, 2)
+  rightLifetimePv      Decimal  @default(0) @db.Decimal(18, 2)
+  weakLifetimePv       Decimal  @default(0) @db.Decimal(18, 2)
+  leftCarryForwardPv   Decimal  @default(0) @db.Decimal(18, 2)
+  rightCarryForwardPv  Decimal  @default(0) @db.Decimal(18, 2)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  member Member @relation("BinaryPvBalanceMember", fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@map("binary_pv_balances")
+}
+
+model BinarySettlementCycle {
+  id                      String   @id @default(uuid()) @db.Uuid
+  memberId                String
+  periodKey               String
+  leftPv                  Decimal  @db.Decimal(18, 2)
+  rightPv                 Decimal  @db.Decimal(18, 2)
+  weakPv                  Decimal  @db.Decimal(18, 2)
+  leftCarryForwardBefore  Decimal  @db.Decimal(18, 2)
+  rightCarryForwardBefore Decimal  @db.Decimal(18, 2)
+  matchedPv               Decimal  @db.Decimal(18, 2)
+  leftCarryForwardAfter   Decimal  @db.Decimal(18, 2)
+  rightCarryForwardAfter  Decimal  @db.Decimal(18, 2)
+  commissionCalculationId String?  @db.Uuid
+  status                  String   @default("BLOCKED")
+  createdAt               DateTime @default(now())
+
+  member Member @relation("BinarySettlementMember", fields: [memberId], references: [id], onDelete: Restrict)
+  commissionCalculation CommissionCalculation? @relation("BinarySettlementCommissionCalculation", fields: [commissionCalculationId], references: [id], onDelete: Restrict)
+
+  @@unique([memberId, periodKey])
+  @@index([memberId, createdAt])
+  @@index([commissionCalculationId])
+  @@map("binary_settlement_cycles")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  ipHash     String?
+  requestId  String?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+model Brand {
+  id             String              @id @default(uuid()) @db.Uuid
+  partnerId      String
+  name           String
+  legalName      String?
+  slug           String              @unique
+  description    String?
+  logoStorageKey String?
+  websiteUrl     String?
+  countryCode    String?
+  status         CatalogStatus       @default(ACTIVE)
+  approvalStatus BrandApprovalStatus @default(DRAFT)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  deletedAt      DateTime?
+  partner        Partner             @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  products       Product[]
+
+  @@index([partnerId, status])
+  @@index([partnerId, approvalStatus])
+  @@map("brands")
+}
+
+model ProductCategory {
+  ownerPartnerId String?
+  ownerPartner Partner? @relation(fields:[ownerPartnerId],references:[id],onDelete:Restrict)
+  id           String                       @id @default(uuid()) @db.Uuid
+  parentId     String?                      @db.Uuid
+  nameTh       String
+  nameEn       String?
+  slug         String                       @unique
+  description  String?
+  iconKey      String?
+  isFeatured   Boolean                      @default(false)
+  archivedAt   DateTime?
+  status       CatalogStatus                @default(ACTIVE)
+  sortOrder    Int                          @default(0)
+  createdAt    DateTime                     @default(now())
+  updatedAt    DateTime                     @updatedAt
+  parent       ProductCategory?             @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     ProductCategory[]            @relation("CategoryTree")
+  products     Product[]
+  requirements ProductCategoryRequirement[]
+
+  @@index([ownerPartnerId,status])
+  @@index([parentId, status, sortOrder])
+  @@index([status, archivedAt, isFeatured, sortOrder], map: "idx_product_categories_public")
+  @@map("product_categories")
+}
+
+model ComplianceRequirement {
+  id          String                       @id @default(uuid()) @db.Uuid
+  code        String                       @unique
+  nameTh      String
+  nameEn      String?
+  description String?
+  fieldType   ComplianceFieldType
+  isActive    Boolean                      @default(true)
+  createdAt   DateTime                     @default(now())
+  updatedAt   DateTime                     @updatedAt
+  categories  ProductCategoryRequirement[]
+  documents   ProductComplianceDocument[]
+
+  @@index([isActive])
+  @@map("compliance_requirements")
+}
+
+model ProductCategoryRequirement {
+  categoryId       String                @db.Uuid
+  requirementId    String                @db.Uuid
+  isRequired       Boolean               @default(true)
+  validityRequired Boolean               @default(false)
+  sortOrder        Int                   @default(0)
+  category         ProductCategory       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  requirement      ComplianceRequirement @relation(fields: [requirementId], references: [id], onDelete: Restrict)
+
+  @@id([categoryId, requirementId])
+  @@index([requirementId])
+  @@map("product_category_requirements")
+}
+
+model Product {
+  id                   String                        @id @default(uuid()) @db.Uuid
+  partnerId            String
+  brandId              String                        @db.Uuid
+  categoryId           String                        @db.Uuid
+  name                 String
+  slug                 String                        @unique
+  shortDescription     String?
+  description          String?
+  originProvince       String?
+  originDescription    String?
+  status               CatalogStatus                 @default(ACTIVE)
+  approvalStatus       ProductApprovalStatus         @default(DRAFT)
+  publicationStatus    ProductPublicationStatus      @default(UNPUBLISHED)
+  supplierPrice        Decimal                       @db.Decimal(18, 2)
+  memberBasePrice      Decimal                       @db.Decimal(18, 2)
+  retailPrice          Decimal                       @db.Decimal(18, 2)
+  requestedPv          Decimal?                      @db.Decimal(18, 2)
+  createdById          String
+  updatedById          String
+  createdAt            DateTime                      @default(now())
+  updatedAt            DateTime                      @updatedAt
+  deletedAt            DateTime?
+  partner              Partner                       @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  brand                Brand                         @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  category             ProductCategory               @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdBy            User                          @relation("ProductCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy            User                          @relation("ProductUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  skus                 ProductSku[]
+  media                ProductMedia[]
+  complianceDocuments  ProductComplianceDocument[]
+  reviewHistory        ProductReviewHistory[]
+  publicationHistory   ProductPublicationHistory[]
+  wishlistItems        MemberWishlistItem[]
+  referralTokens       MemberReferralToken[]
+  marketplaceConfig    MarketplaceDisplayConfig?
+  orderItems           OrderItem[]
+  socialPostPins       SocialPostProduct[]
+  socialMessages       SocialMessage[]
+  conversationContexts BusinessConversationContext[]
+
+  @@index([originProvince, approvalStatus, publicationStatus])
+  @@unique([id, partnerId])
+  @@index([partnerId, approvalStatus])
+  @@index([publicationStatus, updatedAt])
+  @@index([brandId])
+  @@index([categoryId])
+  @@index([approvalStatus, updatedAt])
+  @@map("products")
+}
+
+model ProductSku {
+  id                    String                           @id @default(uuid()) @db.Uuid
+  productId             String                           @db.Uuid
+  partnerId             String
+  skuCode               String
+  barcode               String?
+  name                  String?
+  attributes            Json                             @default("{}")
+  supplierPrice         Decimal                          @db.Decimal(18, 2)
+  memberBasePrice       Decimal                          @db.Decimal(18, 2)
+  retailPrice           Decimal                          @db.Decimal(18, 2)
+  requestedPv           Decimal?                         @db.Decimal(18, 2)
+  weight                Decimal?                         @db.Decimal(12, 3)
+  length                Decimal?                         @db.Decimal(12, 3)
+  width                 Decimal?                         @db.Decimal(12, 3)
+  height                Decimal?                         @db.Decimal(12, 3)
+  status                CatalogStatus                    @default(ACTIVE)
+  createdAt             DateTime                         @default(now())
+  updatedAt             DateTime                         @updatedAt
+  deletedAt             DateTime?
+  codEnabled            Boolean                          @default(false)
+  conversationContexts  BusinessConversationContext[]
+  product               Product                          @relation(fields: [productId, partnerId], references: [id, partnerId], onDelete: Restrict)
+  partner               Partner                          @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  media                 ProductMedia[]
+  complianceDocuments   ProductComplianceDocument[]
+  inventoryBalances     InventoryBalance[]
+  inventoryLedger       InventoryLedger[]
+  pricingRules          SkuPricingRule[]
+  pvRules               SkuPvRule[]
+  pricingChangeRequests SkuPricingChangeRequest[]
+  cartItems             CartItem[]
+  orderItems            OrderItem[]
+  upgradePackages       UpgradePackage[]
+  legacyEligibility     LegacyActivationSkuEligibility[]
+
+  @@unique([partnerId, skuCode])
+  @@unique([id, partnerId])
+  @@index([productId, status])
+  @@index([barcode])
+  @@map("product_skus")
+}
+
+model ProductMedia {
+  id           String             @id @default(uuid()) @db.Uuid
+  productId    String             @db.Uuid
+  skuId        String?            @db.Uuid
+  mediaType    ProductMediaType
+  storageKey   String
+  sortOrder    Int                @default(0)
+  mediaAssetId String?            @db.Uuid
+  isPrimary    Boolean            @default(false)
+  archivedAt   DateTime?
+  altText      String?
+  status       ProductMediaStatus @default(ACTIVE)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  product      Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku          ProductSku?        @relation(fields: [skuId], references: [id], onDelete: Cascade)
+  mediaAsset   MediaAsset?        @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@index([productId, sortOrder])
+  @@index([productId, archivedAt, sortOrder])
+  @@index([mediaAssetId])
+  @@index([skuId])
+  @@map("product_media")
+}
+
+model ProductComplianceDocument {
+  id             String                   @id @default(uuid()) @db.Uuid
+  productId      String                   @db.Uuid
+  skuId          String?                  @db.Uuid
+  requirementId  String                   @db.Uuid
+  documentNumber String?
+  issuedAt       DateTime?
+  expiresAt      DateTime?
+  storageKey     String?
+  status         ComplianceDocumentStatus @default(PENDING)
+  reviewNote     String?
+  createdById    String
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  product        Product                  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sku            ProductSku?              @relation(fields: [skuId], references: [id], onDelete: Restrict)
+  requirement    ComplianceRequirement    @relation(fields: [requirementId], references: [id], onDelete: Restrict)
+  createdBy      User                     @relation("ComplianceCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  reviewedBy     User?                    @relation("ComplianceReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([productId, requirementId])
+  @@index([skuId, requirementId])
+  @@index([status, expiresAt])
+  @@map("product_compliance_documents")
+}
+
+model ProductReviewHistory {
+  id          String                @id @default(uuid()) @db.Uuid
+  productId   String                @db.Uuid
+  fromStatus  ProductApprovalStatus
+  toStatus    ProductApprovalStatus
+  actorUserId String
+  note        String?
+  createdAt   DateTime              @default(now())
+  product     Product               @relation(fields: [productId], references: [id], onDelete: Restrict)
+  actor       User                  @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([productId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("product_review_history")
+}
+
+model ProductPublicationHistory {
+  id          String                   @id @default(uuid()) @db.Uuid
+  productId   String                   @db.Uuid
+  fromStatus  ProductPublicationStatus
+  toStatus    ProductPublicationStatus
+  actorUserId String
+  note        String?
+  createdAt   DateTime                 @default(now())
+  product     Product                  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  actor       User                     @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([productId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("product_publication_history")
+}
+
+model Warehouse {
+  id          String             @id @default(uuid()) @db.Uuid
+  partnerId   String
+  branchId    String?
+  name        String
+  code        String
+  address     String
+  province    String?
+  district    String?
+  subdistrict String?
+  postalCode  String?
+  latitude    Decimal?           @db.Decimal(10, 7)
+  longitude   Decimal?           @db.Decimal(10, 7)
+  status      WarehouseStatus    @default(ACTIVE)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  partner     Partner            @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  branch      Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  balances    InventoryBalance[]
+  ledger      InventoryLedger[]
+
+  @@unique([partnerId, code])
+  @@index([partnerId, status])
+  @@index([branchId])
+  @@map("warehouses")
+}
+
+model InventoryBalance {
+  id          String     @id @default(uuid()) @db.Uuid
+  warehouseId String     @db.Uuid
+  skuId       String     @db.Uuid
+  onHand      Int        @default(0)
+  reserved    Int        @default(0)
+  available   Int        @default(0)
+  updatedAt   DateTime   @updatedAt
+  warehouse   Warehouse  @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  sku         ProductSku @relation(fields: [skuId], references: [id], onDelete: Restrict)
+
+  @@unique([warehouseId, skuId])
+  @@index([skuId])
+  @@map("inventory_balances")
+}
+
+model InventoryLedger {
+  id              String                   @id @default(uuid()) @db.Uuid
+  warehouseId     String                   @db.Uuid
+  skuId           String                   @db.Uuid
+  transactionType InventoryTransactionType
+  quantityDelta   Int
+  referenceType   String?
+  referenceId     String?
+  reason          String?
+  actorUserId     String
+  createdAt       DateTime                 @default(now())
+  warehouse       Warehouse                @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  sku             ProductSku               @relation(fields: [skuId], references: [id], onDelete: Restrict)
+  actor           User                     @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([warehouseId, skuId, createdAt])
+  @@index([referenceType, referenceId])
+  @@index([actorUserId, createdAt])
+  @@map("inventory_ledger")
+}
+
+model PricingPolicyVersion {
+  id                     String           @id @default(uuid()) @db.Uuid
+  versionCode            String           @unique
+  name                   String
+  status                 PolicyStatus     @default(DRAFT)
+  maximumDiscountPercent Decimal          @default(100) @db.Decimal(5, 2)
+  effectiveFrom          DateTime
+  effectiveTo            DateTime?
+  isActive               Boolean          @default(false)
+  createdById            String
+  approvedById           String?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  createdBy              User             @relation("PricingPolicyCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy             User?            @relation("PricingPolicyApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  rankRules              RankPriceRule[]
+  skuRules               SkuPricingRule[]
+
+  @@index([status, isActive, effectiveFrom, effectiveTo])
+  @@map("pricing_policy_versions")
+}
+
+model RankPriceRule {
+  id              String               @id @default(uuid()) @db.Uuid
+  policyVersionId String               @db.Uuid
+  tier            MemberCommerceTier
+  discountType    DiscountType         @default(PERCENTAGE)
+  discountValue   Decimal              @db.Decimal(12, 2)
+  priority        Int                  @default(0)
+  isActive        Boolean              @default(true)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  policyVersion   PricingPolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Restrict)
+
+  @@unique([policyVersionId, tier])
+  @@index([policyVersionId, isActive, priority])
+  @@map("rank_price_rules")
+}
+
+model SkuPricingRule {
+  id                     String               @id @default(uuid()) @db.Uuid
+  skuId                  String               @db.Uuid
+  policyVersionId        String               @db.Uuid
+  minimumSellPrice       Decimal              @db.Decimal(18, 2)
+  maximumDiscountPercent Decimal?             @db.Decimal(5, 2)
+  rankDiscountEnabled    Boolean              @default(true)
+  activeDaysEnabled      Boolean              @default(true)
+  approvedById           String?
+  approvedAt             DateTime?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  sku                    ProductSku           @relation(fields: [skuId], references: [id], onDelete: Restrict)
+  policyVersion          PricingPolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Restrict)
+  approvedBy             User?                @relation("SkuPricingApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+
+  @@unique([skuId, policyVersionId])
+  @@index([policyVersionId, skuId])
+  @@map("sku_pricing_rules")
+}
+
+model PvPolicyVersion {
+  id                 String         @id @default(uuid()) @db.Uuid
+  versionCode        String         @unique
+  name               String
+  status             PolicyStatus   @default(DRAFT)
+  globalMinBahtPerPv Decimal        @default(5) @db.Decimal(12, 2)
+  roundingMode       PvRoundingMode @default(FLOOR)
+  effectiveFrom      DateTime
+  effectiveTo        DateTime?
+  isActive           Boolean        @default(false)
+  createdById        String
+  approvedById       String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  createdBy          User           @relation("PvPolicyCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy         User?          @relation("PvPolicyApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  skuRules           SkuPvRule[]
+
+  @@index([status, isActive, effectiveFrom, effectiveTo])
+  @@map("pv_policy_versions")
+}
+
+model SkuPvRule {
+  id                  String          @id @default(uuid()) @db.Uuid
+  skuId               String          @db.Uuid
+  policyVersionId     String          @db.Uuid
+  approvedBahtPerPv   Decimal         @db.Decimal(12, 2)
+  pvEnabled           Boolean         @default(true)
+  marketplaceOnly     Boolean         @default(false)
+  binaryEligible      Boolean         @default(false)
+  directBonusEligible Boolean         @default(false)
+  rankPvEligible      Boolean         @default(false)
+  approvedById        String?
+  approvedAt          DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  sku                 ProductSku      @relation(fields: [skuId], references: [id], onDelete: Restrict)
+  policyVersion       PvPolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Restrict)
+  approvedBy          User?           @relation("SkuPvApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+
+  @@unique([skuId, policyVersionId])
+  @@index([policyVersionId, skuId])
+  @@map("sku_pv_rules")
+}
+
+model SkuPricingChangeRequest {
+  id                        String     @id @default(uuid()) @db.Uuid
+  skuId                     String     @db.Uuid
+  requestedById             String
+  requestedMinimumSellPrice Decimal?   @db.Decimal(18, 2)
+  requestedBahtPerPv        Decimal?   @db.Decimal(12, 2)
+  note                      String?
+  status                    String     @default("PENDING")
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime   @updatedAt
+  sku                       ProductSku @relation(fields: [skuId], references: [id], onDelete: Restrict)
+  requestedBy               User       @relation(fields: [requestedById], references: [id], onDelete: Restrict)
+
+  @@index([skuId, status, createdAt])
+  @@index([requestedById, createdAt])
+  @@map("sku_pricing_change_requests")
+}
+
+model ActiveDayPolicyVersion {
+  id                  String            @id @default(uuid()) @db.Uuid
+  versionCode         String            @unique
+  name                String
+  status              PolicyStatus      @default(DRAFT)
+  pvStep              Int
+  daysPerStep         Int
+  minimumPv           Int
+  maximumDaysPerEvent Int?
+  initialMcDays       Int               @default(30)
+  initialMdDays       Int               @default(60)
+  partnerRewardDays   Int               @default(10)
+  mdQualificationPv   Decimal           @default(1000) @db.Decimal(18, 2)
+  effectiveFrom       DateTime
+  effectiveTo         DateTime?
+  isActive            Boolean           @default(false)
+  createdById         String
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  createdBy           User              @relation("ActivePolicyCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  ledger              ActiveDayLedger[]
+
+  @@index([status, isActive, effectiveFrom, effectiveTo])
+  @@map("active_day_policy_versions")
+}
+
+model MemberActiveStatus {
+  memberId       String    @id
+  activeUntil    DateTime?
+  lastExtendedAt DateTime?
+  updatedAt      DateTime  @updatedAt
+  member         Member    @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@map("member_active_status")
+}
+
+model ActiveDayLedger {
+  id              String                 @id @default(uuid()) @db.Uuid
+  memberId        String
+  eventType       ActiveDayEventType
+  daysDelta       Int
+  pvBasis         Decimal?               @db.Decimal(18, 2)
+  sourceType      String
+  sourceId        String?
+  idempotencyKey  String                 @unique
+  policyVersionId String?                @db.Uuid
+  activeBefore    DateTime?
+  activeAfter     DateTime
+  actorUserId     String?
+  createdAt       DateTime               @default(now())
+  member          Member                 @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  policyVersion   ActiveDayPolicyVersion? @relation(fields: [policyVersionId], references: [id], onDelete: Restrict)
+  actor           User?                  @relation("ActiveDayActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([memberId, createdAt])
+  @@index([sourceType, sourceId])
+  @@map("active_day_ledger")
+}
+
+model MemberQualificationBalance {
+  memberId      String                   @id
+  accumulatedPv Decimal                  @default(0) @db.Decimal(18, 2)
+  status        QualificationEventStatus @default(ACCUMULATING)
+  pendingTier   MemberCommerceTier?
+  updatedAt     DateTime                 @updatedAt
+  member        Member                   @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@index([status, pendingTier])
+  @@map("member_qualification_balances")
+}
+
+model QualificationPvEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  memberId       String
+  pvDelta        Decimal  @db.Decimal(18, 2)
+  sourceType     String
+  sourceId       String?
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+  member         Member   @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@index([memberId, createdAt])
+  @@map("qualification_pv_events")
+}
+
+model MemberReferralToken {
+  id              String              @id @default(uuid()) @db.Uuid
+  memberId        String
+  productId       String?             @db.Uuid
+  tokenHash       String              @unique
+  status          ReferralTokenStatus @default(ACTIVE)
+  expiresAt       DateTime?
+  revokedAt       DateTime?
+  sourceType      String?
+  sourceReference String?
+  createdAt       DateTime            @default(now())
+  member          Member              @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  product         Product?            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  carts           Cart[]
+  orders          Order[]
+
+  @@index([memberId, status, createdAt], map: "idx_ref_token_member")
+  @@index([productId, status], map: "idx_ref_token_product")
+  @@index([sourceType, sourceReference], map: "idx_ref_token_source")
+  @@map("member_referral_tokens")
+}
+
+model RetailShareBenefitEvent {
+  id                      String                    @id @default(uuid()) @db.Uuid
+  beneficiaryMemberId     String
+  buyerIdentityHash       String
+  orderReference          String
+  orderItemReference      String?
+  sourceType              String                    @default("RETAIL_SHARE_SALE")
+  status                  RetailShareEventStatus    @default(PENDING)
+  retailPrice             Decimal                   @db.Decimal(18, 2)
+  memberPriceBasis        Decimal                   @db.Decimal(18, 2)
+  retailProfitAmount      Decimal?                  @db.Decimal(18, 2)
+  qualifiedPv             Decimal                   @default(0) @db.Decimal(18, 2)
+  pricingPolicyVersion    String
+  pvPolicyVersion         String?
+  personalPvEligible      Boolean                   @default(true)
+  qualificationPvEligible Boolean                   @default(true)
+  activeDaysEligible      Boolean                   @default(true)
+  retailUnilevelEligible  Boolean                   @default(true)
+  retailUnilevelMaxDepth  Int                       @default(5)
+  binaryEligible          Boolean                   @default(false)
+  referralBonusEligible   Boolean                   @default(false)
+  idempotencyKey          String                    @unique
+  originalEventId         String?                   @db.Uuid
+  processedById           String?
+  effectiveAt             DateTime
+  createdAt               DateTime                  @default(now())
+  beneficiary             Member                    @relation(fields: [beneficiaryMemberId], references: [id], onDelete: Restrict)
+  originalEvent           RetailShareBenefitEvent?  @relation("RetailEventReversal", fields: [originalEventId], references: [id], onDelete: Restrict)
+  reversals               RetailShareBenefitEvent[] @relation("RetailEventReversal")
+  processedBy             User?                     @relation("RetailEventProcessor", fields: [processedById], references: [id], onDelete: Restrict)
+
+  @@index([beneficiaryMemberId, effectiveAt], map: "idx_retail_benefit_member")
+  @@index([orderReference, orderItemReference], map: "idx_retail_benefit_order")
+  @@index([originalEventId], map: "idx_retail_benefit_reversal")
+  @@map("retail_share_benefit_events")
+}
+
+model RetailUnilevelPolicyVersion {
+  id                   String       @id @default(uuid()) @db.Uuid
+  versionCode          String       @unique
+  status               PolicyStatus @default(DRAFT)
+  maxDepth             Int          @default(5)
+  recipientEligibility Json?
+  ratesConfigured      Boolean      @default(false)
+  effectiveFrom        DateTime
+  effectiveTo          DateTime?
+  isActive             Boolean      @default(false)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@index([status, isActive, effectiveFrom, effectiveTo], map: "idx_retail_uni_effective")
+  @@map("retail_unilevel_policy_versions")
+}
+
+model MarketplaceDisplayConfig {
+  id               String             @id @default(uuid()) @db.Uuid
+  productId        String             @unique @db.Uuid
+  soldCountVisible Boolean            @default(false)
+  soldTimeframe    SoldCountTimeframe @default(LIFETIME)
+  marketingBadge   MarketingBadge?
+  feedBoost        FeedBoost          @default(NORMAL)
+  updatedById      String
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  product          Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  updatedBy        User               @relation("MarketplaceConfigUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@index([feedBoost, updatedAt], map: "idx_market_display_boost")
+  @@map("marketplace_display_configs")
+}
+
+model MemberWishlistItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  memberId  String
+  productId String   @db.Uuid
+  createdAt DateTime @default(now())
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, productId])
+  @@index([memberId, createdAt])
+  @@map("member_wishlist_items")
+}
+
+model Cart {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  memberId            String?
+  anonymousTokenHash  String?                  @unique
+  status              CartStatus               @default(ACTIVE)
+  type                CartType                 @default(GENERAL)
+  expiresAt           DateTime
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  referralMemberId    String?
+  referralTokenId     String?                  @db.Uuid
+  attributionLockedAt DateTime?
+  legacyApplicationId String?                  @unique @db.Uuid
+  member              Member?                  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  referralMember      Member?                  @relation("CartReferralMember", fields: [referralMemberId], references: [id], onDelete: Restrict)
+  referralToken       MemberReferralToken?     @relation(fields: [referralTokenId], references: [id], onDelete: Restrict)
+  legacyApplication   LegacyMemberApplication? @relation(fields: [legacyApplicationId], references: [id], onDelete: Restrict)
+  items               CartItem[]
+  order               Order?
+
+  @@index([memberId, type, status, updatedAt])
+  @@index([anonymousTokenHash, type, status, expiresAt])
+  @@index([expiresAt, status])
+  @@index([referralMemberId, createdAt], map: "idx_cart_ref_member")
+  @@map("carts")
+}
+
+model CartItem {
+  id                       String     @id @default(uuid()) @db.Uuid
+  cartId                   String     @db.Uuid
+  skuId                    String     @db.Uuid
+  quantity                 Int
+  lastCalculatedPrice      Decimal?   @db.Decimal(18, 2)
+  lastPricingPolicyVersion String?
+  createdAt                DateTime   @default(now())
+  updatedAt                DateTime   @updatedAt
+  cart                     Cart       @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  sku                      ProductSku @relation(fields: [skuId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, skuId])
+  @@index([cartId, createdAt])
+  @@index([skuId])
+  @@map("cart_items")
+}
+
+model Order {
+  id                   String                   @id @default(uuid()) @db.Uuid
+  orderNumber          String                   @unique
+  idempotencyKey       String                   @unique
+  cartId               String?                  @unique @db.Uuid
+  buyerUserId          String?
+  buyerMemberId        String?
+  buyerName            String
+  buyerEmail           String
+  buyerPhone           String?
+  deliveryRecipient    Json
+  referralMemberId     String?
+  referralTokenId      String?                  @db.Uuid
+  attributionLockedAt  DateTime?
+  status               OrderStatus              @default(PENDING_PAYMENT)
+  paymentMethod        PaymentMethod
+  deliveryMethod       DeliveryMethod           @default(LEGACY_UNSPECIFIED)
+  paymentStatus        PaymentStatus            @default(PENDING)
+  fulfillmentStatus    FulfillmentStatus        @default(UNFULFILLED)
+  currency             String                   @default("THB")
+  subtotal             Decimal                  @db.Decimal(18, 2)
+  shippingAmount       Decimal                  @default(0) @db.Decimal(18, 2)
+  total                Decimal                  @db.Decimal(18, 2)
+  pricingPolicyVersion String
+  pvPolicyVersion      String?
+  upgradePackageId     String?                  @db.Uuid
+  upgradeTargetTier    MemberCommerceTier?
+  legacyApplicationId  String?                  @unique @db.Uuid
+  settledAt            DateTime?
+  cancelledAt          DateTime?
+  refundedAt           DateTime?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  cart                 Cart?                    @relation(fields: [cartId], references: [id], onDelete: Restrict)
+  buyerUser            User?                    @relation("OrderBuyerUser", fields: [buyerUserId], references: [id], onDelete: Restrict)
+  buyerMember          Member?                  @relation("OrderBuyerMember", fields: [buyerMemberId], references: [id], onDelete: Restrict)
+  referralMember       Member?                  @relation("OrderReferralMember", fields: [referralMemberId], references: [id], onDelete: Restrict)
+  referralToken        MemberReferralToken?     @relation(fields: [referralTokenId], references: [id], onDelete: Restrict)
+  upgradePackage       UpgradePackage?          @relation(fields: [upgradePackageId], references: [id], onDelete: Restrict)
+  legacyApplication    LegacyMemberApplication? @relation(fields: [legacyApplicationId], references: [id], onDelete: Restrict)
+  items                OrderItem[]
+  payments             Payment[]
+  settlements          SettlementEvent[]
+  rankChanges          MemberRankHistory[]
+
+  @@index([buyerMemberId, createdAt], map: "idx_orders_member")
+  @@index([referralMemberId, createdAt], map: "idx_orders_referral")
+  @@index([status, paymentStatus, createdAt], map: "idx_orders_state")
+  @@index([upgradePackageId, paymentStatus], map: "idx_orders_upgrade")
+  @@index([legacyApplicationId, paymentStatus], map: "idx_orders_legacy_activation")
+  @@map("orders")
+}
+
+model LegacyMemberRecord {
+  company Partner? @relation("LegacyRecordCompany", fields: [companyId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "legacy_record_company_fk")
+  activationUser User? @relation("LegacyActivationUser", fields: [activationUserId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "legacy_activation_user_fk")
+  activatedMember Member? @relation("LegacyActivationMember", fields: [activatedMemberId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "legacy_activation_member_fk")
+  administrativeOperations MemberAdminOperation[] @relation("MemberAdminLegacy")
+  importBatchId String? @db.Uuid
+  importBatch LegacyMemberImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: Restrict)
+  importMetadataCiphertext String?
+  companyId String?
+  activationUserId String? @unique
+  activationResetTokenId String?
+  activatedMemberId String? @unique
+  id                   String                     @id @default(uuid()) @db.Uuid
+  memberCodeCiphertext String
+  memberCodeLookupHash String                     @unique
+  memberCodeMasked     String
+  fullNameCiphertext   String
+  fullNameLookupHash   String
+  phoneCiphertext      String
+  phoneLookupHash      String
+  phoneMasked          String
+  oldPosition          MemberCommerceTier
+  status               LegacyMemberRecordStatus   @default(ACTIVE)
+  sourceReference      String?                    @unique
+  importedById         String
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+  importedBy           User                       @relation("LegacyRecordImportedBy", fields: [importedById], references: [id], onDelete: Restrict)
+  verifications        LegacyMemberVerification[]
+  application          LegacyMemberApplication?
+
+  @@index([phoneLookupHash, status], map: "idx_legacy_member_phone")
+  @@index([importBatchId])
+  @@index([companyId, status])
+  @@index([fullNameLookupHash, oldPosition, status], map: "idx_legacy_member_identity")
+  @@map("legacy_member_records")
+}
+
+model LegacyMemberVerification {
+  id             String             @id @default(uuid()) @db.Uuid
+  legacyRecordId String             @db.Uuid
+  tokenHash      String             @unique
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdAt      DateTime           @default(now())
+  legacyRecord   LegacyMemberRecord @relation(fields: [legacyRecordId], references: [id], onDelete: Cascade)
+
+  @@index([legacyRecordId, expiresAt], map: "idx_legacy_verification_record")
+  @@map("legacy_member_verifications")
+}
+
+model LegacyMemberApplication {
+  id              String                        @id @default(uuid()) @db.Uuid
+  legacyRecordId  String                        @unique @db.Uuid
+  memberId        String?                       @unique
+  sponsorMemberId String?
+  pendingPasswordHash String?
+  accessTokenHash String                        @unique
+  requiredPv      Decimal                       @db.Decimal(18, 2)
+  status          LegacyMemberApplicationStatus @default(PENDING_ACTIVATION)
+  submittedAt     DateTime                      @default(now())
+  activatedAt     DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime                      @default(now())
+  updatedAt       DateTime                      @updatedAt
+  legacyRecord    LegacyMemberRecord            @relation(fields: [legacyRecordId], references: [id], onDelete: Restrict)
+  member          Member?                       @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  sponsorMember   Member?                       @relation("LegacyApplicationSponsor", fields: [sponsorMemberId], references: [id], onDelete: Restrict)
+  cart            Cart?
+  order           Order?
+
+  @@index([status, submittedAt], map: "idx_legacy_applications_status")
+  @@index([sponsorMemberId, status], map: "idx_legacy_applications_sponsor_status")
+  @@map("legacy_member_applications")
+}
+
+model LegacyActivationSkuEligibility {
+  id            String             @id @default(uuid()) @db.Uuid
+  skuId         String             @db.Uuid
+  oldPosition   MemberCommerceTier
+  enabled       Boolean            @default(false)
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  createdById   String
+  updatedById   String
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  sku           ProductSku         @relation(fields: [skuId], references: [id], onDelete: Restrict)
+  createdBy     User               @relation("LegacyEligibilityCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy     User               @relation("LegacyEligibilityUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@unique([skuId, oldPosition])
+  @@index([oldPosition, enabled, effectiveFrom, effectiveTo], map: "idx_legacy_eligibility_effective")
+  @@map("legacy_activation_sku_eligibility")
+}
+
+model OrderItem {
+  id                   String      @id @default(uuid()) @db.Uuid
+  orderId              String      @db.Uuid
+  productId            String      @db.Uuid
+  skuId                String      @db.Uuid
+  partnerId            String
+  productName          String
+  imageMediaAssetId    String?     @db.Uuid
+  skuCode              String
+  quantity             Int
+  retailUnitPrice      Decimal     @db.Decimal(18, 2)
+  memberPriceBasis     Decimal     @db.Decimal(18, 2)
+  protectedUnitPrice   Decimal     @db.Decimal(18, 2)
+  lineSubtotal         Decimal     @db.Decimal(18, 2)
+  calculatedPv         Decimal     @default(0) @db.Decimal(18, 2)
+  activeDaysPotential  Int         @default(0)
+  pricingPolicyVersion String
+  pvPolicyVersion      String?
+  createdAt            DateTime    @default(now())
+  order                Order       @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product              Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  imageMediaAsset      MediaAsset? @relation("OrderItemImageSnapshot", fields: [imageMediaAssetId], references: [id], onDelete: Restrict)
+  sku                  ProductSku  @relation(fields: [skuId], references: [id], onDelete: Restrict)
+  partner              Partner     @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, partnerId], map: "idx_order_items_order_partner")
+  @@index([partnerId, createdAt], map: "idx_order_items_partner")
+  @@index([skuId, createdAt], map: "idx_order_items_sku")
+  @@index([imageMediaAssetId])
+  @@map("order_items")
+}
+
+model Payment {
+  id                        String                   @id @default(uuid()) @db.Uuid
+  orderId                   String?                  @db.Uuid
+  partnerShopPackageOrderId String?                  @db.Uuid
+  method                    PaymentMethod
+  status                    PaymentStatus            @default(PENDING)
+  amount                    Decimal                  @db.Decimal(18, 2)
+  currency                  String                   @default("THB")
+  provider                  String?
+  providerReference         String?                  @unique
+  idempotencyKey            String                   @unique
+  verifiedById              String?
+  verifiedAt                DateTime?
+  paidAt                    DateTime?
+  settledAt                 DateTime?
+  failureReason             String?
+  createdAt                 DateTime                 @default(now())
+  updatedAt                 DateTime                 @updatedAt
+  order                     Order?                   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  partnerShopPackageOrder   PartnerShopPackageOrder? @relation(fields: [partnerShopPackageOrderId], references: [id], onDelete: Restrict)
+  verifiedBy                User?                    @relation("PaymentVerifiedBy", fields: [verifiedById], references: [id], onDelete: Restrict)
+  events                    PaymentEvent[]
+  bankTransfer              BankTransferSubmission?
+  settlements               SettlementEvent[]
+  walletEntries             WalletLedger[]
+
+  @@index([orderId, status, createdAt], map: "idx_payments_order")
+  @@index([partnerShopPackageOrderId, status, createdAt], map: "idx_payments_partner_package_order")
+  @@index([method, status, createdAt], map: "idx_payments_method_state")
+  @@map("payments")
+}
+
+model PaymentEvent {
+  id                     String         @id @default(uuid()) @db.Uuid
+  paymentId              String         @db.Uuid
+  fromStatus             PaymentStatus?
+  toStatus               PaymentStatus
+  eventType              String
+  providerEventReference String?
+  idempotencyKey         String         @unique
+  metadata               Json?
+  createdAt              DateTime       @default(now())
+  payment                Payment        @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId, createdAt], map: "idx_payment_events_payment")
+  @@index([providerEventReference], map: "idx_payment_events_provider")
+  @@map("payment_events")
+}
+
+model BankTransferSubmission {
+  id                String        @id @default(uuid()) @db.Uuid
+  paymentId         String        @unique @db.Uuid
+  transferReference String        @unique
+  transferAmount    Decimal       @db.Decimal(18, 2)
+  transferredAt     DateTime
+  slipStorageKey    String?
+  slipMimeType      String?
+  slipSizeBytes     Int?
+  status            PaymentStatus @default(VERIFYING)
+  verifiedById      String?
+  verifiedAt        DateTime?
+  rejectionReason   String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  payment           Payment       @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  verifiedBy        User?         @relation("TransferVerifiedBy", fields: [verifiedById], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt], map: "idx_bank_transfers_state")
+  @@map("bank_transfer_submissions")
+}
+
+model MemberWallet {
+  id             String         @id @default(uuid()) @db.Uuid
+  memberId       String
+  type           WalletType
+  currency       String         @default("THB")
+  currentBalance Decimal        @default(0) @db.Decimal(18, 2)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  member         Member         @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  ledger         WalletLedger[]
+
+  @@unique([memberId, type])
+  @@index([type, updatedAt], map: "idx_wallets_type")
+  @@map("member_wallets")
+}
+
+model WalletLedger {
+  id              String            @id @default(uuid()) @db.Uuid
+  walletId        String            @db.Uuid
+  paymentId       String?           @db.Uuid
+  entryType       WalletLedgerType
+  status          WalletEntryStatus @default(AVAILABLE)
+  amount          Decimal           @db.Decimal(18, 2)
+  balanceAfter    Decimal           @db.Decimal(18, 2)
+  currency        String            @default("THB")
+  sourceType      String
+  sourceReference String?
+  idempotencyKey  String            @unique
+  originalEntryId String?           @db.Uuid
+  actorUserId     String?
+  reason          String?
+  availableAt     DateTime?
+  holdReason      String?
+  holdUntil       DateTime?
+  releasedAt      DateTime?
+  createdAt       DateTime          @default(now())
+  wallet          MemberWallet      @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  payment         Payment?          @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  originalEntry   WalletLedger?     @relation("WalletEntryReversal", fields: [originalEntryId], references: [id], onDelete: Restrict)
+  reversals       WalletLedger[]    @relation("WalletEntryReversal")
+  actor           User?             @relation("WalletLedgerActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([walletId, createdAt], map: "idx_wallet_ledger_wallet")
+  @@index([sourceType, sourceReference], map: "idx_wallet_ledger_source")
+  @@index([originalEntryId], map: "idx_wallet_ledger_reversal")
+  @@index([status, availableAt], map: "idx_wallet_ledger_release")
+  @@map("wallet_ledger")
+}
+
+model UpgradePackage {
+  id            String               @id @default(uuid()) @db.Uuid
+  versionCode   String               @unique
+  name          String
+  targetTier    MemberCommerceTier
+  skuId         String?              @db.Uuid
+  price         Decimal              @db.Decimal(18, 2)
+  pv            Decimal              @default(0) @db.Decimal(18, 2)
+  activeDays    Int                  @default(0)
+  status        UpgradePackageStatus @default(DRAFT)
+  enabled       Boolean              @default(false)
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  displayOrder  Int                  @default(0)
+  policyVersion String
+  createdById   String
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  sku           ProductSku?          @relation(fields: [skuId], references: [id], onDelete: Restrict)
+  createdBy     User                 @relation("UpgradePackageCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  orders        Order[]
+  rankChanges   MemberRankHistory[]
+
+  @@index([targetTier, status, enabled, effectiveFrom, effectiveTo], map: "idx_upgrade_packages_effective")
+  @@index([skuId, status], map: "idx_upgrade_packages_sku")
+  @@map("upgrade_packages")
+}
+
+model MemberRankHistory {
+  id               String             @id @default(uuid()) @db.Uuid
+  memberId         String
+  previousTier     MemberCommerceTier
+  newTier          MemberCommerceTier
+  source           RankChangeSource
+  orderId          String?            @db.Uuid
+  upgradePackageId String?            @db.Uuid
+  policyVersion    String
+  idempotencyKey   String             @unique
+  effectiveAt      DateTime
+  actorUserId      String?
+  reason           String?
+  createdAt        DateTime           @default(now())
+  member           Member             @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  order            Order?             @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  upgradePackage   UpgradePackage?    @relation(fields: [upgradePackageId], references: [id], onDelete: Restrict)
+  actor            User?              @relation("RankHistoryActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([memberId, effectiveAt], map: "idx_rank_history_member")
+  @@index([orderId], map: "idx_rank_history_order")
+  @@map("member_rank_history")
+}
+
+model SettlementEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  orderId        String    @db.Uuid
+  paymentId      String    @db.Uuid
+  eventType      String
+  status         String
+  idempotencyKey String    @unique
+  processedById  String?
+  processedAt    DateTime?
+  failureReason  String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  payment        Payment   @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  processedBy    User?     @relation("SettlementProcessor", fields: [processedById], references: [id], onDelete: Restrict)
+
+  @@index([orderId, status, createdAt], map: "idx_settlements_order")
+  @@index([paymentId, createdAt], map: "idx_settlements_payment")
+  @@map("settlement_events")
+}
+
+model SocialProfile {
+  id          String              @id @default(uuid()) @db.Uuid
+  memberId    String              @unique
+  handle      String              @unique
+  displayName String
+  avatarUrl   String?
+  bio         String?
+  showRank    Boolean             @default(true)
+  status      SocialProfileStatus @default(ACTIVE)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  member      Member              @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt], map: "idx_social_profiles_status")
+  @@map("social_profiles")
+}
+
+model Friendship {
+  id          String           @id @default(uuid()) @db.Uuid
+  pairKey     String           @unique
+  requesterId String
+  addresseeId String
+  status      FriendshipStatus @default(PENDING)
+  respondedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  requester   Member           @relation("FriendRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  addressee   Member           @relation("FriendAddressee", fields: [addresseeId], references: [id], onDelete: Restrict)
+
+  @@index([requesterId, status, createdAt], map: "idx_friendships_requester")
+  @@index([addresseeId, status, createdAt], map: "idx_friendships_addressee")
+  @@map("friendships")
+}
+
+model SocialBlock {
+  id        String   @id @default(uuid()) @db.Uuid
+  pairKey   String   @unique
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  blocker   Member   @relation("SocialBlocker", fields: [blockerId], references: [id], onDelete: Restrict)
+  blocked   Member   @relation("SocialBlocked", fields: [blockedId], references: [id], onDelete: Restrict)
+
+  @@index([blockerId, createdAt], map: "idx_social_blocks_blocker")
+  @@index([blockedId, createdAt], map: "idx_social_blocks_blocked")
+  @@map("social_blocks")
+}
+
+model SocialPost {
+  id               String               @id @default(uuid()) @db.Uuid
+  authorMemberId   String
+  body             String
+  mediaMetadata    Json?
+  visibility       SocialPostVisibility @default(PUBLIC)
+  status           SocialContentStatus  @default(PUBLISHED)
+  featuredPriority Int                  @default(0)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  author           Member               @relation(fields: [authorMemberId], references: [id], onDelete: Restrict)
+  products         SocialPostProduct[]
+  likes            SocialPostLike[]
+  comments         SocialComment[]
+  notifications    SocialNotification[]
+
+  @@index([status, visibility, featuredPriority, createdAt], map: "idx_social_posts_feed")
+  @@index([authorMemberId, status, createdAt], map: "idx_social_posts_author")
+  @@map("social_posts")
+}
+
+model SocialPostProduct {
+  id        String     @id @default(uuid()) @db.Uuid
+  postId    String     @db.Uuid
+  productId String     @db.Uuid
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
+  post      SocialPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([postId, productId])
+  @@index([productId, createdAt], map: "idx_social_pins_product")
+  @@map("social_post_products")
+}
+
+model SocialPostLike {
+  postId    String     @db.Uuid
+  memberId  String
+  createdAt DateTime   @default(now())
+  post      SocialPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  member    Member     @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@id([postId, memberId])
+  @@index([memberId, createdAt], map: "idx_social_likes_member")
+  @@map("social_post_likes")
+}
+
+model SocialComment {
+  id             String               @id @default(uuid()) @db.Uuid
+  postId         String               @db.Uuid
+  authorMemberId String
+  body           String
+  status         SocialContentStatus  @default(PUBLISHED)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  post           SocialPost           @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author         Member               @relation(fields: [authorMemberId], references: [id], onDelete: Restrict)
+  notifications  SocialNotification[]
+
+  @@index([postId, status, createdAt], map: "idx_social_comments_post")
+  @@index([authorMemberId, createdAt], map: "idx_social_comments_author")
+  @@map("social_comments")
+}
+
+model Conversation {
+  id              String                       @id @default(uuid()) @db.Uuid
+  pairKey         String?                      @unique
+  type            ConversationType             @default(FRIEND_DIRECT)
+  businessKey     String?                      @unique
+  partnerId       String?
+  partnerShopId   String?                      @db.Uuid
+  createdAt       DateTime                     @default(now())
+  updatedAt       DateTime                     @updatedAt
+  partner         Partner?                     @relation("ProductSellerConversation", fields: [partnerId], references: [id], onDelete: Restrict)
+  partnerShop     PartnerShop?                 @relation(fields: [partnerShopId], references: [id], onDelete: Restrict)
+  businessContext BusinessConversationContext?
+  participants    ConversationParticipant[]
+  messages        SocialMessage[]
+  notifications   SocialNotification[]
+
+  @@index([updatedAt], map: "idx_conversations_updated")
+  @@index([type, partnerId, updatedAt], map: "idx_conversations_seller")
+  @@index([type, partnerShopId, updatedAt], map: "idx_conversations_shop")
+  @@map("social_conversations")
+}
+
+model ConversationParticipant {
+  id             String                      @id @default(uuid()) @db.Uuid
+  conversationId String                      @db.Uuid
+  userId         String
+  memberId       String?
+  joinedAt       DateTime                    @default(now())
+  lastReadAt     DateTime?
+  leftAt         DateTime?
+  role           ConversationParticipantRole @default(FRIEND_MEMBER)
+  conversation   Conversation                @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User                        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  member         Member?                     @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@unique([conversationId, userId])
+  @@unique([conversationId, memberId])
+  @@index([userId, leftAt, joinedAt], map: "idx_conversation_users")
+  @@index([memberId, leftAt, joinedAt], map: "idx_conversation_members")
+  @@map("social_conversation_participants")
+}
+
+model SocialMessage {
+  id             String              @id @default(uuid()) @db.Uuid
+  conversationId String              @db.Uuid
+  senderUserId   String
+  senderMemberId String?
+  type           SocialMessageType   @default(TEXT)
+  body           String?
+  productId      String?             @db.Uuid
+  status         SocialContentStatus @default(PUBLISHED)
+  createdAt      DateTime            @default(now())
+  conversation   Conversation        @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+  senderUser     User                @relation("SocialMessageSenderUser", fields: [senderUserId], references: [id], onDelete: Restrict)
+  sender         Member?             @relation(fields: [senderMemberId], references: [id], onDelete: Restrict)
+  product        Product?            @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([conversationId, createdAt], map: "idx_social_messages_conversation")
+  @@index([senderUserId, createdAt], map: "idx_social_messages_user")
+  @@index([senderMemberId, createdAt], map: "idx_social_messages_sender")
+  @@map("social_messages")
+}
+
+model BusinessConversationContext {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @unique @db.Uuid
+  productId      String       @db.Uuid
+  skuId          String?      @db.Uuid
+  partnerId      String
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  product        Product      @relation(fields: [productId, partnerId], references: [id, partnerId], onDelete: Restrict)
+  sku            ProductSku?  @relation(fields: [skuId, partnerId], references: [id, partnerId], onDelete: Restrict)
+  partner        Partner      @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+
+  @@index([partnerId, productId], map: "idx_business_context_product")
+  @@map("business_conversation_contexts")
+}
+
+model PartnerShopCategory {
+  id           String                   @id @default(uuid()) @db.Uuid
+  parentId     String?                  @db.Uuid
+  nameTh       String
+  nameEn       String
+  slug         String                   @unique
+  iconKey      String?
+  description  String?
+  taxonomyCode String?
+  sortOrder    Int                      @default(0)
+  isActive     Boolean                  @default(true)
+  isFeatured   Boolean                  @default(false)
+  archivedAt   DateTime?
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+  parent       PartnerShopCategory?     @relation("PartnerShopCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     PartnerShopCategory[]    @relation("PartnerShopCategoryTree")
+  applications PartnerShopApplication[]
+  shops        PartnerShop[]
+
+  @@index([isActive, sortOrder], map: "idx_partner_shop_categories_public")
+  @@map("partner_shop_categories")
+}
+
+model ProductSellerApplication {
+  id                String                            @id @default(cuid())
+  applicantUserId   String
+  applicantMemberId String
+  receivingCompanyId String?
+  partnerId         String?                           @unique
+  businessName      String
+  businessPhone     String
+  businessEmail     String?
+  publicDescription String?
+  termsVersion      String?
+  privacyVersion    String?
+  consentedAt       DateTime?
+  status            ProductSellerApplicationStatus    @default(DRAFT)
+  submittedAt       DateTime?
+  reviewedAt        DateTime?
+  reviewedById      String?
+  reviewReason      String?
+  createdAt         DateTime                          @default(now())
+  updatedAt         DateTime                          @updatedAt
+  applicant         User                              @relation("SellerApplicant", fields: [applicantUserId], references: [id], onDelete: Restrict)
+  member            Member                            @relation(fields: [applicantMemberId], references: [id], onDelete: Restrict)
+  partner           Partner?                          @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  reviewer          User?                             @relation("SellerReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+  history           ProductSellerApplicationHistory[]
+
+  receivingCompany Partner? @relation("SellerReceivingCompany", fields: [receivingCompanyId], references: [id], onDelete: Restrict)
+  companyGrants SellerCompanyGrant[]
+
+  @@index([receivingCompanyId, status])
+  @@index([applicantMemberId, status, updatedAt], map: "idx_product_seller_member")
+  @@index([status, submittedAt], map: "idx_product_seller_review")
+  @@map("product_seller_applications")
+}
+
+model ProductSellerApplicationHistory {
+  id            String                          @id @default(cuid())
+  applicationId String
+  fromStatus    ProductSellerApplicationStatus?
+  toStatus      ProductSellerApplicationStatus
+  actorUserId   String
+  reason        String?
+  createdAt     DateTime                        @default(now())
+  application   ProductSellerApplication        @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  actor         User                            @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([applicationId, createdAt], map: "idx_product_seller_history")
+  @@map("product_seller_application_history")
+}
+
+model PartnerShopApplication {
+  id                 String                        @id @default(uuid()) @db.Uuid
+  reference          String                        @unique
+  applicantMemberId  String
+  categoryId         String                        @db.Uuid
+  packageId          String?                       @db.Uuid
+  status             PartnerShopApplicationStatus  @default(DRAFT)
+  businessNameTh     String
+  businessNameEn     String?
+  description        String?
+  businessType       String?
+  businessPhone      String?
+  businessEmail      String?
+  lineId             String?
+  websiteUrl         String?
+  addressLine        String?
+  subdistrict        String?
+  district           String?
+  province           String?
+  postalCode         String?
+  countryCode        String                        @default("TH")
+  latitude           Decimal?                      @db.Decimal(10, 7)
+  longitude          Decimal?                      @db.Decimal(10, 7)
+  proposedDiscount   Decimal?                      @db.Decimal(5, 2)
+  benefitDescription String?
+  minimumSpend       Decimal?                      @db.Decimal(18, 2)
+  maximumDiscount    Decimal?                      @db.Decimal(18, 2)
+  benefitTerms       String?
+  submittedAt        DateTime?
+  reviewedAt         DateTime?
+  reviewedById       String?
+  reviewReason       String?
+  termsVersion       String?
+  privacyVersion     String?
+  consentedAt        DateTime?
+  createdAt          DateTime                      @default(now())
+  updatedAt          DateTime                      @updatedAt
+  applicant          Member                        @relation(fields: [applicantMemberId], references: [id], onDelete: Restrict)
+  category           PartnerShopCategory           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  package            PartnerShopPackage?           @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  shop               PartnerShop?
+  packageOrders      PartnerShopPackageOrder[]
+  hours              PartnerShopApplicationHours[]
+  documents          PartnerShopDocument[]
+
+  @@index([applicantMemberId, status, updatedAt], map: "idx_shop_applications_member")
+  @@index([status, submittedAt], map: "idx_shop_applications_review")
+  @@index([packageId, status], map: "idx_shop_applications_package")
+  @@map("partner_shop_applications")
+}
+
+model PartnerShopPackage {
+  id            String                          @id @default(uuid()) @db.Uuid
+  code          String                          @unique
+  nameTh        String
+  nameEn        String
+  descriptionTh String?
+  descriptionEn String?
+  price         Decimal                         @db.Decimal(18, 2)
+  currency      String                          @default("THB")
+  billingPeriod PartnerShopPackageBillingPeriod
+  benefits      Json                            @default("[]")
+  features      Json                            @default("[]")
+  terms         Json                            @default("[]")
+  sortOrder     Int                             @default(0)
+  isActive      Boolean                         @default(true)
+  createdAt     DateTime                        @default(now())
+  updatedAt     DateTime                        @updatedAt
+  applications  PartnerShopApplication[]
+  orders        PartnerShopPackageOrder[]
+
+  @@index([isActive, sortOrder], map: "idx_partner_shop_packages_public")
+  @@map("partner_shop_packages")
+}
+
+model PartnerShopPackageOrder {
+  id             String                          @id @default(uuid()) @db.Uuid
+  orderNumber    String                          @unique
+  idempotencyKey String                          @unique
+  memberId       String
+  applicationId  String                          @db.Uuid
+  packageId      String                          @db.Uuid
+  status         PartnerShopPackageOrderStatus   @default(PENDING_PAYMENT)
+  paymentMethod  PaymentMethod
+  amount         Decimal                         @db.Decimal(18, 2)
+  currency       String                          @default("THB")
+  billingPeriod  PartnerShopPackageBillingPeriod
+  paidAt         DateTime?
+  createdAt      DateTime                        @default(now())
+  updatedAt      DateTime                        @updatedAt
+  member         Member                          @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  application    PartnerShopApplication          @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  package        PartnerShopPackage              @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  payments       Payment[]
+  installation   MosInstallationRequest?
+
+  @@index([memberId, createdAt], map: "idx_partner_package_orders_member")
+  @@index([status, createdAt], map: "idx_partner_package_orders_status")
+  @@map("partner_shop_package_orders")
+}
+
+model MosInstallationRequest {
+  id               String                  @id @default(uuid()) @db.Uuid
+  orderId          String                  @unique @db.Uuid
+  memberId         String
+  applicationId    String                  @db.Uuid
+  packageId        String                  @db.Uuid
+  paymentReference String?
+  contactName      String
+  contactPhone     String?
+  contactEmail     String?
+  status           MosInstallationStatus   @default(WAITING_FOR_IT)
+  scheduledAt      DateTime?
+  note             String?
+  updatedById      String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  order            PartnerShopPackageOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt], map: "idx_mos_installation_status")
+  @@index([memberId, createdAt], map: "idx_mos_installation_member")
+  @@map("mos_installation_requests")
+}
+
+model PartnerShopApplicationHours {
+  applicationId String                 @db.Uuid
+  dayOfWeek     Int
+  isOpen        Boolean                @default(false)
+  opensAt       String?
+  closesAt      String?
+  application   PartnerShopApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@id([applicationId, dayOfWeek])
+  @@map("partner_shop_application_hours")
+}
+
+model PartnerShop {
+  id                 String                       @id @default(uuid()) @db.Uuid
+  applicationId      String?                      @unique @db.Uuid
+  categoryId         String                       @db.Uuid
+  slug               String                       @unique
+  nameTh             String
+  nameEn             String?
+  description        String?
+  status             PartnerShopApplicationStatus @default(APPROVED)
+  placement          PartnerShopPlacement         @default(NORMAL)
+  publicPhone        String?
+  publicEmail        String?
+  lineId             String?
+  websiteUrl         String?
+  addressLine        String?
+  subdistrict        String?
+  district           String?
+  province           String?
+  postalCode         String?
+  countryCode        String                       @default("TH")
+  latitude           Decimal?                     @db.Decimal(10, 7)
+  longitude          Decimal?                     @db.Decimal(10, 7)
+  approvedDiscount   Decimal?                     @db.Decimal(5, 2)
+  benefitDescription String?
+  minimumSpend       Decimal?                     @db.Decimal(18, 2)
+  maximumDiscount    Decimal?                     @db.Decimal(18, 2)
+  benefitTerms       String?
+  approvedAt         DateTime?
+  createdAt          DateTime                     @default(now())
+  updatedAt          DateTime                     @updatedAt
+  application        PartnerShopApplication?      @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  category           PartnerShopCategory          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  owners             PartnerShopOwnership[]
+  hours              PartnerShopHours[]
+  statusHistory      PartnerShopStatusHistory[]
+  conversations      Conversation[]
+  media              PartnerShopMedia[]
+
+  @@index([status, placement, updatedAt], map: "idx_partner_shops_public")
+  @@index([categoryId, status, updatedAt], map: "idx_partner_shops_category")
+  @@map("partner_shops")
+}
+
+model MediaAsset {
+  id               String                @id @default(uuid()) @db.Uuid
+  ownerUserId      String
+  storageProvider  String
+  quarantineKey    String?
+  variants         Json?
+  originalFilename String
+  originalMimeType String?
+  detectedMimeType String
+  byteSize         Int
+  width            Int?
+  height           Int?
+  checksumSha256   String
+  processingStatus MediaProcessingStatus @default(PENDING)
+  scanStatus       MediaScanStatus       @default(PENDING)
+  moderationStatus MediaModerationStatus @default(PENDING)
+  processingError  String?
+  moderationReason String?
+  moderatedById    String?
+  moderatedAt      DateTime?
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  archivedAt       DateTime?
+  owner            User                  @relation("MediaUploadedBy", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  moderatedBy      User?                 @relation("MediaModeratedBy", fields: [moderatedById], references: [id], onDelete: SetNull)
+  partnerShopMedia PartnerShopMedia[]
+  productMedia     ProductMedia[]
+  orderImageItems  OrderItem[]           @relation("OrderItemImageSnapshot")
+  memberProfilePhoto Member?              @relation("MemberProfilePhoto")
+
+  @@index([processingStatus, scanStatus, moderationStatus, createdAt], map: "idx_media_assets_moderation_queue")
+  @@index([ownerUserId, createdAt], map: "idx_media_assets_owner")
+  @@index([checksumSha256], map: "idx_media_assets_checksum")
+  @@map("media_assets")
+}
+
+model PartnerShopMedia {
+  id           String               @id @default(uuid()) @db.Uuid
+  shopId       String               @db.Uuid
+  mediaAssetId String               @db.Uuid
+  role         PartnerShopMediaRole @default(GALLERY)
+  sortOrder    Int                  @default(0)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  archivedAt   DateTime?
+  shop         PartnerShop          @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  mediaAsset   MediaAsset           @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([shopId, mediaAssetId])
+  @@index([shopId, archivedAt, sortOrder], map: "idx_partner_shop_media_active_order")
+  @@index([mediaAssetId], map: "idx_partner_shop_media_asset")
+  @@map("partner_shop_media")
+}
+
+model PartnerShopOwnership {
+  id        String      @id @default(uuid()) @db.Uuid
+  shopId    String      @db.Uuid
+  userId    String
+  memberId  String?
+  role      String      @default("OWNER")
+  isActive  Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  shop      PartnerShop @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  member    Member?     @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@unique([shopId, userId])
+  @@unique([shopId, memberId])
+  @@index([userId, isActive], map: "idx_partner_shop_owners_user")
+  @@index([memberId, isActive], map: "idx_partner_shop_owners_member")
+  @@map("partner_shop_ownerships")
+}
+
+model PartnerShopHours {
+  shopId    String      @db.Uuid
+  dayOfWeek Int
+  isOpen    Boolean     @default(false)
+  opensAt   String?
+  closesAt  String?
+  shop      PartnerShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, dayOfWeek])
+  @@map("partner_shop_hours")
+}
+
+model PartnerShopDocument {
+  id            String                 @id @default(uuid()) @db.Uuid
+  applicationId String                 @db.Uuid
+  documentType  String
+  storageKey    String
+  mimeType      String
+  sizeBytes     Int
+  createdAt     DateTime               @default(now())
+  application   PartnerShopApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+
+  @@index([applicationId, createdAt], map: "idx_partner_shop_documents_application")
+  @@map("partner_shop_documents")
+}
+
+model PartnerShopStatusHistory {
+  id          String                        @id @default(uuid()) @db.Uuid
+  shopId      String                        @db.Uuid
+  fromStatus  PartnerShopApplicationStatus?
+  toStatus    PartnerShopApplicationStatus
+  reason      String?
+  actorUserId String?
+  createdAt   DateTime                      @default(now())
+  shop        PartnerShop                   @relation(fields: [shopId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, createdAt], map: "idx_partner_shop_status_history")
+  @@map("partner_shop_status_history")
+}
+
+model SocialNotification {
+  id                String                 @id @default(uuid()) @db.Uuid
+  recipientMemberId String
+  actorMemberId     String?
+  type              SocialNotificationType
+  dedupeKey         String?                @unique
+  postId            String?                @db.Uuid
+  commentId         String?                @db.Uuid
+  conversationId    String?                @db.Uuid
+  readAt            DateTime?
+  createdAt         DateTime               @default(now())
+  recipient         Member                 @relation("NotificationRecipient", fields: [recipientMemberId], references: [id], onDelete: Cascade)
+  actor             Member?                @relation("NotificationActor", fields: [actorMemberId], references: [id], onDelete: Restrict)
+  post              SocialPost?            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment           SocialComment?         @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  conversation      Conversation?          @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([recipientMemberId, readAt, createdAt], map: "idx_notifications_unread")
+  @@map("social_notifications")
+}
+
+model SocialReport {
+  id               String                 @id @default(uuid()) @db.Uuid
+  reporterMemberId String
+  entityType       SocialReportEntityType
+  entityReference  String
+  reason           String
+  note             String?
+  dedupeKey        String                 @unique
+  status           SocialReportStatus     @default(OPEN)
+  reviewedAt       DateTime?
+  reviewedById     String?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  reporter         Member                 @relation(fields: [reporterMemberId], references: [id], onDelete: Restrict)
+  reviewedBy       User?                  @relation("SocialReportReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt], map: "idx_social_reports_queue")
+  @@index([reporterMemberId, createdAt], map: "idx_social_reports_reporter")
+  @@map("social_reports")
+}
+
+model MemberIdentity {
+  id                    String                     @id @default(uuid()) @db.Uuid
+  memberId              String                     @unique
+  legalFirstName        String
+  legalLastName         String
+  dateOfBirth           DateTime?                  @db.Date
+  nationalIdCiphertext  String
+  nationalIdLookupHash  String                     @unique
+  nationalIdMasked      String
+  nationalIdFormatValid Boolean                    @default(false)
+  status                IdentityVerificationStatus @default(UNVERIFIED)
+  providerReference     String?
+  submittedAt           DateTime?
+  verifiedAt            DateTime?
+  reviewedAt            DateTime?
+  reviewedById          String?
+  rejectionReason       String?
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+  member                Member                     @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  reviewedBy            User?                      @relation("IdentityReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+  verifications         IdentityVerification[]
+
+  @@index([status, submittedAt], map: "idx_identity_review_queue")
+  @@map("member_identities")
+}
+
+model IdentityVerification {
+  id                String                     @id @default(uuid()) @db.Uuid
+  identityId        String                     @db.Uuid
+  fromStatus        IdentityVerificationStatus
+  toStatus          IdentityVerificationStatus
+  provider          String?
+  providerReference String?
+  reason            String?
+  reviewedById      String?
+  createdAt         DateTime                   @default(now())
+  identity          MemberIdentity             @relation(fields: [identityId], references: [id], onDelete: Restrict)
+  reviewedBy        User?                      @relation("IdentityVerificationReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([identityId, createdAt], map: "idx_identity_verification_history")
+  @@index([toStatus, createdAt], map: "idx_identity_verification_state")
+  @@map("identity_verifications")
+}
+
+model MemberAddress {
+  id            String    @id @default(uuid()) @db.Uuid
+  memberId      String
+  label         String
+  recipientName String
+  mobile        String
+  addressLine1  String
+  addressLine2  String?
+  subdistrict   String
+  district      String
+  province      String
+  postalCode    String
+  countryCode   String    @default("TH")
+  isDefault     Boolean   @default(false)
+  archivedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  member        Member    @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@index([memberId, archivedAt, isDefault], map: "idx_member_addresses_active")
+  @@map("member_addresses")
+}
+
+model MemberBankAccount {
+  id                      String                 @id @default(uuid()) @db.Uuid
+  memberId                String
+  bankCode                String
+  accountNumberCiphertext String
+  accountLookupHash       String
+  accountNumberMasked     String
+  accountHolderName       String
+  normalizedHolderName    String
+  status                  BankVerificationStatus @default(PENDING_VERIFICATION)
+  isPrimary               Boolean                @default(false)
+  providerReference       String?
+  submittedAt             DateTime               @default(now())
+  verifiedAt              DateTime?
+  reviewedAt              DateTime?
+  reviewedById            String?
+  rejectionReason         String?
+  disabledAt              DateTime?
+  withdrawalHoldUntil     DateTime?
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
+  member                  Member                 @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  reviewedBy              User?                  @relation("BankReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@unique([bankCode, accountLookupHash])
+  @@index([memberId, status, isPrimary], map: "idx_member_bank_accounts")
+  @@index([status, submittedAt], map: "idx_bank_review_queue")
+  @@map("member_bank_accounts")
+}
+
+model MemberNotificationPreference {
+  memberId  String
+  category  NotificationPreferenceCategory
+  enabled   Boolean                        @default(true)
+  updatedAt DateTime                       @updatedAt
+  member    Member                         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, category])
+  @@index([category, enabled], map: "idx_notification_preferences")
+  @@map("member_notification_preferences")
+}
+
+model ConsentRecord {
+  id            String      @id @default(uuid()) @db.Uuid
+  memberId      String
+  type          ConsentType
+  policyVersion String
+  granted       Boolean
+  source        String
+  createdAt     DateTime    @default(now())
+  member        Member      @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@index([memberId, type, createdAt], map: "idx_consent_member_type")
+  @@index([type, policyVersion, createdAt], map: "idx_consent_policy")
+  @@map("consent_records")
+}
+
+model AccountClosureRequest {
+  id           String               @id @default(uuid()) @db.Uuid
+  memberId     String
+  status       AccountClosureStatus @default(REQUESTED)
+  reason       String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  member       Member               @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  reviewedBy   User?                @relation("ClosureReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([memberId, status, createdAt], map: "idx_closure_member")
+  @@index([status, createdAt], map: "idx_closure_review_queue")
+  @@map("account_closure_requests")
+}
+
+enum Mp0PlanStatus {
+  DRAFT
+  VERIFIED
+  RETIRED
+}
+
+enum Mp0CalculationStatus {
+  QUOTE
+  BLOCKED
+}
+
+enum FinancialAccountType {
+  PLATFORM_EXPENSE
+  MEMBER_LIABILITY
+  CLEARING
+}
+
+enum FinancialTransactionType {
+  COMMISSION
+  REVERSAL
+  CLAWBACK
+}
+
+enum FinancialPostingDirection {
+  DEBIT
+  CREDIT
+}
+
+model MarketingPlanSnapshot {
+  id                       String        @id @default(uuid()) @db.Uuid
+  versionCode              String        @unique
+  sourceDocumentSha256     String
+  goldenMatrixSha256       String
+  snapshotSha256           String        @unique
+  status                   Mp0PlanStatus @default(DRAFT)
+  effectiveFrom            DateTime?
+  ownerApprovalReferences  Json
+  snapshot                 Json
+  createdAt                DateTime      @default(now())
+
+  @@index([status, effectiveFrom], map: "idx_mp0_plan_status_effective")
+  @@map("marketing_plan_snapshots")
+}
+
+model CommissionEligibilityProof {
+  id                          String   @id @default(uuid()) @db.Uuid
+  idempotencyKey              String   @unique
+  memberId                    String
+  sourceEventId               String
+  sourceType                  String
+  eventTime                   DateTime
+  eventRank                   MemberCommerceTier
+  activeState                 String
+  sponsorPathSnapshotSha256   String?
+  binarySnapshotSha256        String?
+  qualificationSnapshotSha256 String?
+  proofSha256                 String   @unique
+  createdAt                   DateTime @default(now())
+
+  @@unique([memberId, sourceEventId, sourceType], map: "uq_mp0_eligibility_source")
+  @@index([memberId, eventTime], map: "idx_mp0_eligibility_member_time")
+  @@map("commission_eligibility_proofs")
+}
+
+model CommissionCalculation {
+  id                   String               @id @default(uuid()) @db.Uuid
+  calculationKey       String               @unique
+  contractVersion      String
+  contractSnapshotHash String
+  eligibilityProofId   String?              @db.Uuid
+  beneficiaryMemberId  String
+  sourceEventId        String
+  ruleCode             String
+  periodKey            String
+  status               Mp0CalculationStatus
+  inputSnapshot        Json
+  outputSnapshot       Json
+  amountMinor          BigInt?
+  traceSha256           String
+  blockedCode          String?
+  createdAt            DateTime             @default(now())
+  binarySettlementCycles BinarySettlementCycle[] @relation("BinarySettlementCommissionCalculation")
+
+  @@unique([sourceEventId, beneficiaryMemberId, ruleCode, contractVersion, periodKey], map: "uq_mp0_calculation_business_key")
+  @@index([beneficiaryMemberId, createdAt], map: "idx_mp0_calculation_member")
+  @@map("commission_calculations")
+}
+
+model FinancialLedgerAccount {
+  id          String               @id @default(uuid()) @db.Uuid
+  accountCode String               @unique
+  type        FinancialAccountType
+  memberId    String?
+  currency    String               @default("THB")
+  createdAt   DateTime             @default(now())
+  postings    FinancialLedgerPosting[]
+
+  @@unique([type, memberId, currency], map: "uq_mp0_account_identity")
+  @@map("financial_ledger_accounts")
+}
+
+model FinancialLedgerTransaction {
+  id                   String                   @id @default(uuid()) @db.Uuid
+  idempotencyKey       String                   @unique
+  type                 FinancialTransactionType
+  sourceEventId        String
+  calculationId        String?                  @db.Uuid
+  contractVersion      String
+  contractSnapshotHash String
+  payloadSha256        String
+  reversalOfId         String?                  @unique @db.Uuid
+  currency             String                   @default("THB")
+  occurredAt           DateTime
+  createdAt            DateTime                 @default(now())
+  postings             FinancialLedgerPosting[]
+
+  @@index([sourceEventId, type], map: "idx_mp0_ledger_source")
+  @@index([calculationId], map: "idx_mp0_ledger_calculation")
+  @@map("financial_ledger_transactions")
+}
+
+model FinancialLedgerPosting {
+  id            String                    @id @default(uuid()) @db.Uuid
+  transactionId String                    @db.Uuid
+  accountId     String                    @db.Uuid
+  direction     FinancialPostingDirection
+  amountMinor   BigInt
+  createdAt     DateTime                  @default(now())
+  transaction   FinancialLedgerTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  account       FinancialLedgerAccount     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([transactionId, direction], map: "idx_mp0_posting_transaction")
+  @@index([accountId, createdAt], map: "idx_mp0_posting_account")
+  @@map("financial_ledger_postings")
+}
+
+model FinancialReconciliationRun {
+  id                   String   @id @default(uuid()) @db.Uuid
+  idempotencyKey       String   @unique
+  watermark            DateTime
+  transactionCount     Int
+  postingCount         Int
+  debitMinor           BigInt
+  creditMinor          BigInt
+  differenceMinor      BigInt
+  evidenceSha256       String
+  createdAt            DateTime @default(now())
+
+  @@index([watermark, createdAt], map: "idx_mp0_reconciliation_watermark")
+  @@map("financial_reconciliation_runs")
+}
+
+// Import payloads remain encrypted and are purged after 24 hours.
+model LegacyMemberImportBatch {
+ company Partner @relation("LegacyImportCompany", fields: [companyId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "legacy_import_company_fk")
+ creator User @relation("MemberImportCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "legacy_import_creator_fk")
+ approver User? @relation("MemberImportApprover", fields: [approvedById], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "legacy_import_approver_fk")
+ id String @id @default(uuid()) @db.Uuid
+ companyId String
+ createdById String
+ approvedById String?
+ approvedAt DateTime?
+ state String @default("PREVIEW")
+ fileFingerprint String
+ payloadCiphertext String?
+ dataUseReference String
+ report Json
+ appliedCount Int @default(0)
+ expiresAt DateTime
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ records LegacyMemberRecord[]
+ @@index([companyId, createdAt])
+ @@index([companyId, fileFingerprint])
+ @@map("legacy_member_import_batches")
+}
+
+// Append-only administrative receipts. POINTS and ADMIN_PV never credit wallets.
+model MemberAdminOperation {
+ company Partner @relation("MemberAdminCompany", fields: [companyId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "member_admin_company_fk")
+ member Member? @relation("MemberAdminMember", fields: [memberId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "member_admin_member_fk")
+ legacyRecord LegacyMemberRecord? @relation("MemberAdminLegacy", fields: [legacyRecordId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "member_admin_legacy_fk")
+ actor User @relation("MemberAdminActor", fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "member_admin_actor_fk")
+ id String @id @default(uuid()) @db.Uuid
+ companyId String
+ memberId String?
+ legacyRecordId String? @db.Uuid
+ actorUserId String
+ kind String
+ idempotencyKey String @unique
+ requestHash String
+ amount Decimal? @db.Decimal(18, 2)
+ before Json
+ after Json
+ reason String
+ policyReference String
+ createdAt DateTime @default(now())
+ @@index([companyId, memberId, kind, createdAt])
+ @@index([legacyRecordId, createdAt])
+ @@map("member_admin_operations")
+}
+
+model SellerCompanyGrant {
+  companyPartnerId String
+  sellerPartnerId String
+  applicationId String
+  grantedAt DateTime @default(now())
+  revokedAt DateTime?
+  company Partner @relation("SellerManagingCompany", fields: [companyPartnerId], references: [id], onDelete: Restrict)
+  seller Partner @relation("ManagedSeller", fields: [sellerPartnerId], references: [id], onDelete: Restrict)
+  application ProductSellerApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+
+  @@id([companyPartnerId, sellerPartnerId])
+  @@index([sellerPartnerId])
+  @@map("seller_company_grants")
+}
+
